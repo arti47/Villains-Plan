@@ -478,7 +478,10 @@ field-level read-through + the prose-vs-data check), `npm run smoke`, `npm run i
 `npm run probe`. **`npm run check` runs all four; `npm run flake` repeats the unit suite
 twenty times**, because three defects here were flakes between 4% and 13% (F46, F49). Both
 run on every push via `.github/workflows/check.yml` — a red check is the only thing that
-runs without someone typing it. Findings in `docs/AUDIT.md`. Stopping rule: one full cycle
+runs without someone typing it. **`npm run check` also plays the bots and their mutants**
+(`bots/`, see `docs/rules/play-bots.md`), so a rules regression or a referee gone weak
+fails the build. The project follows play-bots' `main`, so a change there can turn CI red
+with nothing touched here; `npm run bots:update` moves the lock when that happens. Findings in `docs/AUDIT.md`. Stopping rule: one full cycle
 of all seven pass types with no finding.
 
 ## 12. Content & IP

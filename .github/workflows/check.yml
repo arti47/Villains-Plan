@@ -21,5 +21,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # The unit suite is repeated, because three of its defects were flakes that a single
       # green run could not see (F46, F49, and the fix for F49 that was itself a flake).
+      # npm run check is the three harnesses, the probes, the bot run and its mutants.
+      # The project follows play-bots' main, so a change there reaches CI on the next run:
+      # that is the point of following main, and the cost is that CI can turn red without
+      # anyone touching this repository. `npm run bots:update` moves the lock when it does.
       - run: npm run check
       - run: npm run flake

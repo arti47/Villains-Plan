@@ -10,7 +10,7 @@
     "interaction": "node tests/interaction.mjs",
     "probe": "node tests/probe-layout.mjs && node tests/probe-flow.mjs",
     "serve": "node tests/serve.mjs",
-    "check": "npm test && npm run smoke && npm run interaction && npm run probe",
+    "check": "npm test && npm run smoke && npm run interaction && npm run probe && npm run bots:quick && npm run bots:mutate",
     "flake": "node tests/flake.mjs 20",
     "bots": "play-bots run",
     "bots:quick": "play-bots run --quick",
@@ -20,7 +20,9 @@
     "pretest": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")",
     "prebots": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")",
     "prebots:quick": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")",
-    "prebots:ux": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")"
+    "prebots:ux": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")",
+    "bots:mutate": "play-bots mutate",
+    "prebots:mutate": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")"
   },
   "devDependencies": {
     "playwright": "1.56.1",
