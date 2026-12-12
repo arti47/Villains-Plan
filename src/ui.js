@@ -25,9 +25,13 @@ export function modal({ title, body, actions = [], onClose, size = "" }) {
   add(content, body);
 
   const bar = el("div", { class: "modal-actions" });
+  // Every modal action carries its own label as a bot reading, so a bot can pick the one
+  // it means ("In control") instead of guessing at position. role="dismiss" marks the
+  // safe way out — the one a bot may press to clear a dialog it did not mean to open.
   const buttons = actions.map((a, i) => el("button", {
     class: `btn ${a.kind === "danger" ? "btn-danger" : i === 0 ? "btn-primary" : "btn-quiet"}`,
     type: "button",
+    "data-bot": "modal-action", "data-bot-label": a.label, "data-bot-role": a.bot || (a.kind === "danger" ? "danger" : ""),
     onclick: () => { const keep = a.onClick && a.onClick(); if (!keep) close(); }
   }, a.label));
   add(bar, ...buttons);
@@ -35,6 +39,7 @@ export function modal({ title, body, actions = [], onClose, size = "" }) {
   add(card, heading, content, actions.length ? bar : null);
   const overlay = el("div", {
     class: "modal-overlay", role: "dialog", "aria-modal": "true", "aria-labelledby": "modal-title",
+    "data-bot": "dialog", "data-bot-title": title || "",
     onclick: (e) => { if (e.target === overlay) close(); }
   }, card);
 
@@ -97,15 +102,15 @@ export function confirmModal({ title, message, loss, confirmLabel = "Confirm", o
     body,
     actions: [
       { label: confirmLabel, kind: danger ? "danger" : "primary", onClick: () => { onConfirm && onConfirm(); } },
-      { label: "Cancel" }
+      { label: "Cancel", bot: "dismiss" }
     ]
   });
 }
 
 export function promptModal({ title, message, label, value = "", placeholder = "", multiline = false, confirmLabel = "Save", onConfirm }) {
   const field = multiline
-    ? el("textarea", { id: "prompt-field", rows: 5, placeholder })
-    : el("input", { id: "prompt-field", type: "text", placeholder });
+    ? el("textarea", { id: "prompt-field", rows: 5, placeholder, "data-bot": "prompt-field" })
+    : el("input", { id: "prompt-field", type: "text", placeholder, "data-bot": "prompt-field" });
   field.value = value;
   const body = el("div", {});
   add(body,
@@ -116,7 +121,7 @@ export function promptModal({ title, message, label, value = "", placeholder = "
     body,
     actions: [
       { label: confirmLabel, onClick: () => { onConfirm && onConfirm(field.value); } },
-      { label: "Cancel" }
+      { label: "Cancel", bot: "dismiss" }
     ]
   });
 }
@@ -144,13 +149,15 @@ function sourceCite(cite) {
  * The pinned primary action plus its spacer, returned together so a caller cannot
  * forget the spacer (§6.2).
  */
-export function actionBar({ label, context, onClick, disabled = false, secondary = null, reason = null }) {
+export function actionBar({ label, context, onClick, disabled = false, secondary = null, reason = null, bot = null }) {
   const bar = el("div", { class: "action-bar" });
   const main = el("div", { class: "action-bar-main" });
   add(main,
     context ? el("span", { class: "action-context", text: context }) : null,
     el("button", {
       class: "btn btn-primary btn-action", type: "button", disabled: disabled || undefined,
+      "data-bot": bot,                 // the play bots' name for this screen's pinned action
+      "data-bot-context": bot ? (context || "") : null,
       "aria-describedby": reason ? "action-reason" : null,
       onclick: onClick
     }, label));
@@ -162,8 +169,8 @@ export function actionBar({ label, context, onClick, disabled = false, secondary
 }
 
 /** A labelled option row: the whole row is the tap target (§6.3.10). */
-export function checkRow({ label, checked, onChange, hint }) {
-  const input = el("input", { type: "checkbox", checked: checked || undefined, onchange: (e) => onChange(e.target.checked) });
+export function checkRow({ label, checked, onChange, hint, bot = null }) {
+  const input = el("input", { type: "checkbox", checked: checked || undefined, "data-bot": bot, onchange: (e) => onChange(e.target.checked) });
   const row = el("label", { class: "check-row" });
   add(row, input, el("span", { class: "check-label" }, el("span", { text: label }), hint ? el("small", { text: hint }) : null));
   return row;
@@ -188,7 +195,8 @@ export function sectionTitle(text, cite) {
 
 export function emptyState(message, actionLabel, href) {
   const box = el("div", { class: "empty" });
-  add(box, el("p", { text: message }), actionLabel ? el("a", { class: "btn btn-primary", href }, actionLabel) : null);
+  add(box, el("p", { text: message }),
+    actionLabel ? el("a", { class: "btn btn-primary", href, "data-bot": "empty-action", "data-bot-href": href }, actionLabel) : null);
   return box;
 }
 

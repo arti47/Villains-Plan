@@ -93,7 +93,8 @@ function tabBar(activeTab) {
     const link = el("a", {
       class: `tab ${tab.key === activeTab ? "on" : ""}`,
       href: tab.href,
-      "aria-current": tab.key === activeTab ? "page" : null
+      "aria-current": tab.key === activeTab ? "page" : null,
+      "data-bot": "tab", "data-bot-tab": tab.key
     });
     add(link, el("span", { class: "tab-label", text: tab.label }),
       marks[tab.key] ? el("span", { class: "tab-badge", text: marks[tab.key].text, title: marks[tab.key].title }) : null);
@@ -109,7 +110,8 @@ function sectionNav(route) {
     add(nav, el("a", {
       class: `pill ${sib.path === route.path ? "on" : ""}`,
       href: `#${sib.path}`,
-      "aria-current": sib.path === route.path ? "page" : null
+      "aria-current": sib.path === route.path ? "page" : null,
+      "data-bot": "pill", "data-bot-route": sib.path
     }, sib.section));
   }
   return nav;

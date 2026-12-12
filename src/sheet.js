@@ -30,7 +30,18 @@ import { refresh, go } from "./router.js";
 export function renderResourceHeader(adv) {
   if (!adv) return null;
   const s = headerStats(adv);
-  const wrap = el("div", { class: "resource-header", "aria-live": "polite" });
+  // data-bot-* readings are for the play bots only: invisible, and the referee works the
+  // End Goal arithmetic out from them rather than from the app's own code (bots/adapters/schemer).
+  const wrap = el("div", {
+    class: "resource-header", "aria-live": "polite",
+    "data-bot": "vitals",
+    "data-bot-chaos": String(s.chaos),
+    "data-bot-phases": String(s.phases),
+    "data-bot-modifier": String(s.modifier),
+    "data-bot-needed": s.needed === null ? "" : String(s.needed),
+    "data-bot-endgoal": s.endGoalRevealed ? "known" : "unknown",
+    "data-bot-arc": s.stage
+  });
 
   const stat = (label, value, cls = "") => {
     const box = el("div", { class: `stat ${cls}` });
@@ -103,6 +114,7 @@ export function renderDossier() {
   }
 
   const action = actionBar({
+    bot: "dossier-action",
     label: endGoalRevealed(adv) ? "Go to the arc" : "Earn a reveal",
     context: endGoalRevealed(adv)
       ? `End Goal known · ${arcStage(arcStageKey(adv)).label}`
@@ -176,7 +188,10 @@ function phaseLine(adv, phase) {
 function openLeadsOf(phase) { return (phase.leads || []).filter((l) => !l.resolved); }
 
 function phaseCard(adv, phase) {
-  const box = el("article", { class: `card phase-card ${phase.kind}`, id: `phase-${phase.id}` });
+  const box = el("article", {
+    class: `card phase-card ${phase.kind}`, id: `phase-${phase.id}`,
+    "data-bot": "reveal", "data-bot-phase": phase.id, "data-bot-kind": phase.kind, "data-bot-ordinal": String(phase.ordinal)
+  });
   const head = el("header", { class: "phase-head" });
   add(head,
     el("h3", { class: "phase-title", text: phaseTitle(phase) }),
@@ -190,8 +205,8 @@ function phaseBody(adv, phase) {
   const isPivot = phase.kind === "pivot";
   const box = el("div", { class: "phase-body" });
 
-  if (phase.check) add(box, checkBlock(phase.check));
-  if (phase.focus) add(box, focusBlock(phase.focus));
+  if (phase.check) add(box, checkBlock(phase.check, phase.id));
+  if (phase.focus) add(box, focusBlock(phase.focus, phase.id));
   if (phase.keywords && phase.keywords.length) add(box, keywordBlock(phase));
 
   if (Settings.showGuidance()) {
@@ -207,14 +222,21 @@ function phaseBody(adv, phase) {
 
   const actions = el("div", { class: "phase-actions" });
   add(actions,
-    el("button", { class: "btn btn-quiet", type: "button", onclick: () => rerollKeywords(adv, phase) }, "Re-roll keywords"),
-    el("button", { class: "btn btn-danger-quiet", type: "button", onclick: () => removePhase(adv, phase) }, "Delete reveal"));
+    el("button", { class: "btn btn-quiet", type: "button", "data-bot": "reroll-keywords", onclick: () => rerollKeywords(adv, phase) }, "Re-roll keywords"),
+    el("button", { class: "btn btn-danger-quiet", type: "button", "data-bot": "delete-reveal", onclick: () => removePhase(adv, phase) }, "Delete reveal"));
   add(box, actions);
   return box;
 }
 
-function checkBlock(check) {
-  const box = el("div", { class: "block check-block" });
+function checkBlock(check, phaseId) {
+  const box = el("div", {
+    class: "block check-block",
+    "data-bot": "endgoal-check", "data-bot-phase": phaseId,
+    "data-bot-d10": String(check.d10), "data-bot-modifier": String(check.modifier),
+    "data-bot-total": String(check.total), "data-bot-threshold": String(check.threshold),
+    "data-bot-needed": check.needed === null ? "" : String(check.needed),
+    "data-bot-fired": check.fired ? "yes" : "no"
+  });
   const dice = el("div", { class: "dice-row" });
   add(dice, diePill({ die: "d10", value: check.d10, table: "End Goal Roll" }));
   const sum = el("span", { class: "arith", text: `${check.d10} + ${check.modifier} = ${check.total}` });
@@ -227,8 +249,13 @@ function checkBlock(check) {
   return box;
 }
 
-function focusBlock(focus) {
-  const box = el("div", { class: "block focus-block" });
+function focusBlock(focus, phaseId) {
+  const box = el("div", {
+    class: "block focus-block",
+    "data-bot": "focus", "data-bot-phase": phaseId, "data-bot-table": focus.table, "data-bot-roll": String(focus.roll),
+    "data-bot-key": focus.key || "", "data-bot-label": focus.label,
+    "data-bot-nocontext": focus.noContext ? "yes" : "no"
+  });
   const dice = el("div", { class: "dice-row" });
   add(dice, diePill({ die: "d100", value: focus.roll, table: focus.tableName }),
     el("span", { class: "focus-label", text: focus.label }));
@@ -243,10 +270,10 @@ function focusBlock(focus) {
 }
 
 function keywordBlock(phase) {
-  const box = el("div", { class: "block keyword-block" });
+  const box = el("div", { class: "block keyword-block", "data-bot": "keywords", "data-bot-phase": phase.id, "data-bot-doubled": phase.doubled ? "yes" : "no" });
   const dice = el("div", { class: "dice-row" });
   for (const k of phase.keywords) {
-    const pill = el("span", { class: "keyword" });
+    const pill = el("span", { class: "keyword", "data-bot": "keyword", "data-bot-phase": phase.id, "data-bot-roll": String(k.roll), "data-bot-word": k.word });
     add(pill, el("span", { class: "keyword-word", text: k.word }), el("span", { class: "keyword-roll", text: String(k.roll) }));
     add(dice, pill);
   }
@@ -399,6 +426,7 @@ export function renderReveal() {
   const legality = canEarnReveal(adv);
   const needed = endGoalNeeded(adv);
   const action = actionBar({
+    bot: "earn-reveal",
     label: "Earn a reveal",
     context: legality.ok
       ? `${plural(phaseCount(adv), "phase", "phases")} known · End Goal on ${needed === null ? "nothing yet" : `${needed}+`} (${endGoalChance(adv)}%)`
@@ -482,7 +510,7 @@ function showRevealResult(adv, result) {
     actions: [
       { label: isEnd ? "Read it back in the dossier" : "Write what it means", onClick: () => { go("#/dossier"); } },
       isEnd ? { label: "Go to the arc", onClick: () => { go("#/arc"); } } : null,
-      { label: "Close" }
+      { label: "Close", bot: "dismiss" }
     ].filter(Boolean),
     onClose: () => refresh()
   });
@@ -520,6 +548,7 @@ export function renderArc() {
   const preview = lifecycle.previewAdvance(adv);
   const action = preview
     ? actionBar({
+      bot: "advance-arc",
       label: preview.label,
       context: `${preview.from.label} → ${preview.to.label}`,
       disabled: !!preview.blocked,
@@ -527,6 +556,7 @@ export function renderArc() {
       onClick: () => confirmAdvance(adv, preview)
     })
     : actionBar({
+      bot: "new-adventure",
       label: "Start another adventure",
       context: "This one is concluded",
       onClick: () => go("#/new")

@@ -56,7 +56,7 @@ export function renderAdventures() {
     }
   }
 
-  const action = actionBar({ label: "New adventure", context: plural(list.length, "adventure", "adventures"), onClick: () => go("#/new") });
+  const action = actionBar({ bot: "new-adventure", label: "New adventure", context: plural(list.length, "adventure", "adventures"), onClick: () => go("#/new") });
   return { content, action };
 }
 
@@ -83,7 +83,7 @@ function exportOne(adv) {
   add(body, el("p", { text: "A readable copy of the dossier - select it and copy, or use Settings to export every adventure as JSON." }), area);
   modal({ title: adv.name, body, size: "modal-wide", actions: [
     { label: "Copy", onClick: () => { area.select(); try { document.execCommand("copy"); showToast("Copied."); } catch { showToast("Select the text and copy it."); } return true; } },
-    { label: "Close" }
+    { label: "Close", bot: "dismiss" }
   ] });
 }
 
@@ -386,7 +386,7 @@ export function renderSettings() {
         body: repairs.length
           ? el("div", {}, el("p", { text: "Repaired:" }), el("ul", {}, ...repairs.map((r) => el("li", { text: r }))))
           : el("p", { text: "Nothing needed repairing." }),
-        actions: [{ label: "Close" }]
+        actions: [{ label: "Close", bot: "dismiss" }]
       });
       refresh();
     } }, "Run the check")
@@ -525,7 +525,7 @@ function exportAll() {
     actions: [
       { label: "Copy", onClick: () => { area.select(); try { document.execCommand("copy"); showToast("Copied."); } catch { showToast("Select the text and copy it."); } return true; } },
       { label: "Download", onClick: () => { download(store.exportFilename(), json); return true; } },
-      { label: "Close" }
+      { label: "Close", bot: "dismiss" }
     ]
   });
 }

@@ -99,6 +99,25 @@ the rulings, the ledgers and the process rules — and is updated in the same ch
 code. Findings live in `docs/AUDIT.md`; the distilled rules the audit reads against the
 engine are in `docs/rules/`.
 
+## The play bots
+
+Bots that play the app through its real screens ([play-bots](https://github.com/arti47/play-bots),
+followed on `main`). Three modes: the Fate Chart, the Fate Check, and the scene loop with a
+Thread Progress Track.
+
+```
+npm run bots:quick     one short session per mode
+npm run bots           full campaigns
+npx play-bots mutate   plant known bugs and check the referee catches them
+npm run bots:ux        personas play the same tasks and report where people get stuck
+```
+
+The adapter is `bots/adapters/schemer/`. Its referee transcribes the rules **again**, from
+`docs/rules/`, rather than importing `data*.js`: a referee that read the app's own tables
+could only ever agree with itself. The report (`bots/reports/latest/index.html`) opens with
+a rules-coverage matrix — which of the 45 rules the run really checked, which are left to
+judgement, and which are gaps with a reason.
+
 ## Multiplayer
 
 Not built. `firebase-config.js` and `database.rules.json` carry the Phase 5 shape so it

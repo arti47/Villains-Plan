@@ -19,7 +19,18 @@ let lastDiscovery = null;
 export function trackCard(adv) {
   const rule = progressTrack();
   const current = trackOf(adv);
-  const box = el("section", { class: "card track-card" });
+  const phasesNow = current ? trackPhases(adv) : [];
+  const box = el("section", {
+    class: "card track-card", "data-bot": "track",
+    "data-bot-running": current ? "yes" : "no",
+    "data-bot-points": current ? String(current.points) : "",
+    "data-bot-length": current ? String(current.length) : "",
+    "data-bot-complete": current && trackComplete(adv) ? "yes" : "no",
+    "data-bot-armoured": current && !trackComplete(adv) ? "yes" : "no",
+    "data-bot-pending": current && current.pendingFlashpoint ? "yes" : "no",
+    "data-bot-owed": current && owedFlashpoint(adv) ? "yes" : "no",
+    "data-bot-phases": phasesNow.map((x) => `${x.from}-${x.to}:${x.flashpoint ? "f" : x.complete ? "none" : "open"}`).join(" ")
+  });
   add(box, el("h2", { class: "card-title" }, "Thread Progress Track", citeLink("progress-track", "rule")));
 
   if (!current) {
@@ -33,7 +44,7 @@ export function trackCard(adv) {
     for (const thread of threads) {
       for (const length of rule.lengths) {
         add(chips, el("button", {
-          class: "chip", type: "button",
+          class: "chip", type: "button", "data-bot": "track-start", "data-bot-length": String(length),
           onclick: () => {
             store.setTrack(adv.id, { threadId: thread.id, length, points: 0, awards: [], concluded: false, conclusion: null });
             refresh();
@@ -83,6 +94,7 @@ export function trackCard(adv) {
     for (const award of rule.awards) {
       add(actions, el("button", {
         class: "btn btn-quiet", type: "button", title: award.text,
+        "data-bot": "track-award", "data-bot-award": award.key, "data-bot-points": String(award.points),
         onclick: () => {
           const fired = scoreTrack(adv, { key: award.key, kind: award.key, label: award.label, points: award.points });
           store.record(adv.id, "track", `${award.label}: +${award.points} on the focus thread's track.`);
@@ -99,7 +111,7 @@ export function trackCard(adv) {
   } else {
     add(box, el("p", { class: "block-note", text: rule.conclusion }),
       el("button", {
-        class: "btn btn-primary", type: "button",
+        class: "btn btn-primary", type: "button", "data-bot": "roll-conclusion",
         onclick: () => {
           const event = rollEvent({ focusKey: "current-context" });
           store.setTrack(adv.id, { concluded: true, conclusion: event });
@@ -223,7 +235,7 @@ function discoveryBlock(adv, current) {
   }
 
   add(box, el("button", {
-    class: "btn btn-primary", type: "button",
+    class: "btn btn-primary", type: "button", "data-bot": "discovery-check", "data-bot-closed": closed ? "yes" : "no",
     onclick: () => {
       if (closed) {
         showToast("An Exceptional No shut Discovery down for this scene. It opens again in the next one.", "warn");

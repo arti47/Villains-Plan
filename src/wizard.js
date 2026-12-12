@@ -19,8 +19,8 @@ export function resetWizard() { step = 0; for (const k of Object.keys(draft)) dr
 
 function field({ key, label, placeholder, multiline = false, hint = null }) {
   const input = multiline
-    ? el("textarea", { rows: 4, placeholder, "aria-label": label })
-    : el("input", { type: "text", placeholder, "aria-label": label });
+    ? el("textarea", { rows: 4, placeholder, "aria-label": label, "data-bot": "wizard-field", "data-bot-field": key })
+    : el("input", { type: "text", placeholder, "aria-label": label, "data-bot": "wizard-field", "data-bot-field": key });
   input.value = draft[key];
   input.addEventListener("input", () => { draft[key] = input.value; });
   const wrap = el("label", { class: "field" });
@@ -53,6 +53,7 @@ export function renderWizard() {
 
   const last = step === STEPS.length - 1;
   const action = actionBar({
+    bot: "wizard-next",
     label: last ? "Start the adventure" : "Next",
     context: `Step ${step + 1} of ${STEPS.length} · ${current.label}`,
     onClick: () => {

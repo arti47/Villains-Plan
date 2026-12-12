@@ -1,7 +1,30 @@
 // Shared browser scaffolding for the smoke, interaction and probe harnesses.
 import { chromium } from "playwright";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { serve } from "./serve.mjs";
+
+/**
+ * A Chromium that actually exists here. Playwright pins one build per version, and a
+ * container can be rebuilt with a different one — which is exactly what happened: every
+ * browser harness stopped launching while the app and the tests were untouched. Prefer
+ * Playwright's own, fall back to any chromium under PLAYWRIGHT_BROWSERS_PATH, and let
+ * CHROMIUM_BIN override. Same order play-bots uses, so both find the same browser.
+ */
+function chromiumPath() {
+  if (process.env.CHROMIUM_BIN && existsSync(process.env.CHROMIUM_BIN)) return process.env.CHROMIUM_BIN;
+  try { const p = chromium.executablePath(); if (p && existsSync(p)) return p; } catch { /* not installed */ }
+  const base = process.env.PLAYWRIGHT_BROWSERS_PATH || "/opt/pw-browsers";
+  let dirs = [];
+  try { dirs = readdirSync(base); } catch { return undefined; }
+  for (const d of dirs.filter((x) => /^chromium/.test(x)).sort().reverse()) {
+    for (const sub of ["chrome-linux/chrome", "chrome-linux64/chrome", "chrome"]) {
+      const p = join(base, d, sub);
+      if (existsSync(p)) return p;
+    }
+  }
+  return undefined;
+}
 
 export const WIDTHS = [320, 360, 390];
 export const PHONE = { width: 390, height: 780 };
@@ -12,7 +35,7 @@ export function fixture(name) {
 
 export async function launch() {
   const { server, url } = await serve(0);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: chromiumPath() });
   return {
     url, browser,
     async close() { await browser.close(); server.close(); }

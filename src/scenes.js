@@ -42,11 +42,13 @@ export function renderScene() {
 
   const action = scene
     ? actionBar({
+      bot: "end-scene",
       label: "End the scene",
       context: `Scene ${scene.n} · ${scene.test.label} · chaos ${chaos(adv)}`,
       onClick: () => bookkeep(adv, scene)
     })
     : actionBar({
+      bot: "test-scene",
       label: "Test the scene",
       context: `Chaos ${chaos(adv)} · a d10 over ${chaos(adv)} runs it as expected`,
       onClick: () => {
@@ -73,7 +75,7 @@ function provenanceNote() {
 function chaosCard(adv) {
   const rule = chaosRule();
   const level = chaos(adv);
-  const box = el("div", { class: "card" });
+  const box = el("div", { class: "card", "data-bot": "chaos", "data-bot-level": String(level), "data-bot-mode": chaosModeOf(adv) });
   add(box, el("h2", { class: "card-title" }, "The Chaos Factor", citeLink("chaos-factor", "rule")));
 
   const track = el("div", { class: "chaos-track", role: "group", "aria-label": "Chaos Factor" });
@@ -98,6 +100,7 @@ function chaosModeRow(adv) {
     add(chips, el("button", {
       class: `chip ${current === mode.key ? "on" : ""}`, type: "button",
       "aria-pressed": current === mode.key ? "true" : "false",
+      "data-bot": "chaos-mode", "data-bot-chaosmode": mode.key,
       onclick: () => {
         store.setChaosMode(adv.id, mode.key);
         refresh();
@@ -113,7 +116,7 @@ function expectationField(adv) {
   const box = el("div", { class: "card" });
   add(box, el("h2", { class: "card-title", text: "What do you expect to happen?" }),
     el("p", { class: "block-note", text: "Usually what your character means to do next. Write it down before the roll - the test is against your expectation, so it needs to exist first." }));
-  const field = el("textarea", { rows: 3, "aria-label": "Your expectation", placeholder: "The PC reaches the mine and finds it guarded." });
+  const field = el("textarea", { rows: 3, "aria-label": "Your expectation", "data-bot": "expectation", placeholder: "The PC reaches the mine and finds it guarded." });
   field.value = expectationDraft;
   field.addEventListener("input", () => { expectationDraft = field.value; });
   const wrap = el("label", { class: "field" });
@@ -123,7 +126,15 @@ function expectationField(adv) {
 }
 
 function sceneCard(adv, scene) {
-  const box = el("article", { class: `card scene-card ${scene.test.kind}` });
+  const box = el("article", {
+    class: `card scene-card ${scene.test.kind}`,
+    "data-bot": "scene",
+    "data-bot-n": String(scene.n), "data-bot-kind": scene.test.kind,
+    "data-bot-d10": scene.test.d10 === null ? "" : String(scene.test.d10),
+    "data-bot-chaos": String(scene.test.chaos),
+    "data-bot-untested": scene.test.untested ? "yes" : "no",
+    "data-bot-discoveryclosed": scene.discoveryClosed ? "yes" : "no"
+  });
   const head = el("header", { class: "phase-head" });
   add(head,
     el("h3", { class: "phase-title", text: scene.test.label }),
@@ -254,7 +265,7 @@ function bookkeep(adv, scene) {
       body: el("div", {}, el("ul", { class: "summary-list" }, ...result.summary.map((line) => el("li", { text: line }))),
         el("p", { class: "block-note", text: "One step of undo is kept." })),
       actions: [
-        { label: "Set the next scene", onClick: () => refresh() },
+        { label: "Set the next scene", bot: "dismiss", onClick: () => refresh() },
         { label: "Undo", kind: "danger", onClick: () => {
           const label = store.undo();
           showToast(label ? `Undone: ${label}.` : "Nothing to undo.");

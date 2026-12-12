@@ -38,7 +38,13 @@ export function renderLists() {
  */
 function listRollResult(adv, kind, picked) {
   const rule = listSelectionRule();
-  const box = el("div", { class: "block list-roll" });
+  const box = el("div", {
+    class: "block list-roll", "data-bot": "list-result", "data-bot-list": kind.key,
+    "data-bot-section": String(picked.section), "data-bot-line": String(picked.line),
+    "data-bot-lines": String(picked.lines),
+    "data-bot-choose": picked.choose ? "yes" : "no",
+    "data-bot-item": picked.item ? picked.item.text : ""
+  });
   const dice = el("div", { class: "dice-row" });
   for (const d of picked.dice) add(dice, diePill(d));
   add(box, el("h4", { class: "block-title", text: picked.choose ? "Choose" : "The list says" }), dice);
@@ -77,8 +83,13 @@ function selectionNote() {
 
 function listCard(adv, kind) {
   const rule = listsRule();
-  const box = el("section", { class: "card" });
   const used = listLines(adv, kind.key);
+  const box = el("section", {
+    class: "card", "data-bot": "list", "data-bot-list": kind.key,
+    "data-bot-used": String(used), "data-bot-lines": String(rule.lines),
+    "data-bot-items": String(listItems(adv, kind.key).length),
+    "data-bot-full": listFull(adv, kind.key) ? "yes" : "no"
+  });
   add(box, el("h2", { class: "card-title" }, kind.label, citeLink("threads-characters", "rule")),
     el("p", { class: "block-note", text: kind.text }),
     inlineRow("Lines used", `${used} of ${rule.lines}`));
@@ -95,7 +106,7 @@ function listCard(adv, kind) {
   const actions = el("div", { class: "row-actions" });
   add(actions,
     el("button", {
-      class: "btn btn-primary", type: "button",
+      class: "btn btn-primary", type: "button", "data-bot": "list-add", "data-bot-list": kind.key,
       onclick: () => (listFull(adv, kind.key)
         ? showToast(`The ${kind.label.toLowerCase()} list is full at ${listsRule().lines} lines. Cross something out, or clean up.`, "warn")
         : promptModal({
@@ -108,7 +119,7 @@ function listCard(adv, kind) {
       }))
     }, `Add a ${kind.singular}`),
     items.length ? el("button", {
-      class: "btn btn-quiet", type: "button",
+      class: "btn btn-quiet", type: "button", "data-bot": "list-roll", "data-bot-list": kind.key,
       onclick: () => {
         lastListRoll[kind.key] = rollFromList(store.active(), kind.key);
         refresh();
@@ -142,7 +153,10 @@ function listCard(adv, kind) {
 
 function listRow(adv, kind, item, used) {
   const rule = listsRule();
-  const row = el("li", { class: "mythic-row" });
+  const row = el("li", {
+    class: "mythic-row", "data-bot": "list-item", "data-bot-list": kind.key,
+    "data-bot-entries": String(item.entries), "data-bot-item": item.text
+  });
 
   // F37: these were disabled with the reason in a title attribute, which a phone never
   // shows (§13 D-26). They stay enabled and refuse out loud instead (§6.4).
@@ -176,17 +190,18 @@ function listRow(adv, kind, item, used) {
       text: "\u25cf".repeat(item.entries) + "\u25cb".repeat(rule.maxEntries - item.entries)
     }),
     el("button", {
-      class: "btn-icon", type: "button",
+      class: "btn-icon", type: "button", "data-bot": "weight-up", "data-bot-list": kind.key, "data-bot-item": item.text,
       "aria-label": `Give ${item.text} another line`,
       onclick: weightUp
     }, "+"),
     el("button", {
-      class: "btn-icon", type: "button",
+      class: "btn-icon", type: "button", "data-bot": "weight-down", "data-bot-list": kind.key, "data-bot-item": item.text,
       "aria-label": `Take a line back from ${item.text}`,
       onclick: weightDown
     }, "\u2212"),
     el("button", {
-      class: "btn-icon", type: "button", "aria-label": `Cross out ${item.text}`,
+      class: "btn-icon", type: "button", "data-bot": "cross-out", "data-bot-list": kind.key, "data-bot-item": item.text,
+      "aria-label": `Cross out ${item.text}`,
       onclick: () => (plotArmoured(adv, item.id)
         ? showToast(`"${truncate(item.text, 28)}" is the focus thread and carries plot armour: it cannot be resolved until its track is full.`, "warn")
         : confirmModal({

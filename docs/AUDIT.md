@@ -738,6 +738,46 @@ three harness-only cross-checks allowed by name.
   dead-data scan still finds every export consumed, and the smoke and interaction passes
   are the proof the screens still do what they did.
 
+## Cycle 13 — the play bots
+
+Not an audit cycle so much as a new pass type: bots that play the real screens. What they
+found while being written is recorded here because most of it was the bots' fault, and
+saying which is the point.
+
+### Bot mistakes, not app bugs
+- **Reads that were not scoped to one reveal.** `all("keyword")` took every keyword pill
+  on the page, so a second reveal "showed 4 keywords". The reveal blocks now carry their
+  phase id and the bot reads one card.
+- **An invariant comparing two different numbers.** The header's End Goal bonus is what
+  the *next* roll will use; a card's is what *its* roll used. Comparing them produced a
+  confident, wrong "consistency" finding. Replaced with a real one: the header's phase
+  count against the dossier's phase cards.
+- **A reading named `text`.** `data-bot-text` is silently overwritten by play-bots'
+  Screen, which puts the element's own `textContent` in `text`. The weighting flow then
+  matched nothing and a planted bug went uncaught. Renamed to `data-bot-item` — the
+  missed mutant is what exposed it.
+- **UX tasks that assumed an adventure existed.** Every UX task is a first launch, so
+  three of four stalled immediately. They walk the real path now.
+
+### Found in the app, and fixed
+- **No safe way out of a dialog.** The core closes stray dialogs by pressing one control;
+  the app's modals had no marked harmless exit, so a result dialog stayed open and the
+  screen behind it was read stale. Every modal action now carries its label as a reading
+  and the safe exit is marked `dismiss`.
+- **The browser harnesses pinned a Chromium that no longer existed.** A container rebuild
+  changed the installed build and every browser harness stopped launching, with the app
+  and the tests untouched. `tests/browser.mjs` now discovers whichever Chromium is there,
+  in the same order play-bots uses.
+
+### Standing findings from the UX bots, not yet acted on
+Reported to the owner rather than fixed, because they change how the app looks and the
+accessibility pass was explicitly deferred (above). Colour contrast on `.field-label`,
+`.step-line` and the header's stat labels is 3.25:1 against a 4.5:1 threshold (axe calls
+it serious, 6 screens); the viewport meta disables zoom; four game words — Fate Chart,
+Fate Check, Focus, Plot Twists — are never explained where a newcomer meets them; the
+brand mark and a citation link are under a fingertip; one screen reports sideways scroll
+at 390px that the project's own probe does not see at 320/360/390.
+
 ## Not yet run
 
 Recorded at the close of the 2026-09-12 review, by the owner's decision to stop there:

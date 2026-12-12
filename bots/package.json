@@ -1,0 +1,6 @@
+{
+  "name": "schemer-bots",
+  "private": true,
+  "type": "commonjs",
+  "description": "The app and its harnesses are ES modules (package.json type: module); play-bots loads adapters with require(), so this subtree is CommonJS. Same arrangement as the other projects that use play-bots."
+}

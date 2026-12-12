@@ -137,6 +137,7 @@ export function renderAsk() {
   for (const row of fateChart().rows) {
     add(chips, el("button", {
       class: `chip ${draft.odds === row.key ? "on" : ""}`, type: "button",
+      "data-bot": "odds", "data-bot-odds": row.key,
       "aria-pressed": draft.odds === row.key ? "true" : "false",
       onclick: () => { draft.odds = row.key; refresh(); }
     }, row.label));
@@ -160,6 +161,7 @@ export function renderAsk() {
   add(content, recentAsks());
 
   const action = actionBar({
+    bot: "ask-go",
     label: "Ask",
     context: `${odds.label} · chaos ${level} · Yes on 1-${fateBands(odds.key, level, chartMode).yes[1]}`,
     onClick: () => {
@@ -178,6 +180,7 @@ export function renderAsk() {
 function mechanicRow(mode, level) {
   const wrap = el("div", { class: "field" });
   add(wrap, checkRow({
+    bot: "mechanic",
     label: "This question stands in for a game rule",
     hint: "Read at chaos 5 whatever the adventure's chaos is, so a to-hit roll is not skewed by the story's tension.",
     checked: draft.forMechanic,
@@ -200,6 +203,7 @@ function resolutionRow(how) {
   for (const option of RESOLUTIONS) {
     add(chips, el("button", {
       class: `chip ${how === option.key ? "on" : ""}`, type: "button",
+      "data-bot": "resolution", "data-bot-resolution": option.key,
       "aria-pressed": how === option.key ? "true" : "false",
       onclick: () => { store.setResolution(store.active().id, option.key); refresh(); showToast(`${option.label}.`); }
     }, option.label));
@@ -285,7 +289,26 @@ export function chartsCard() {
 }
 
 function askCard(result) {
-  const box = el("article", { class: `card ask-card ${result.answer.yes ? "yes" : "no"}${result.answer.exceptional ? " exceptional" : ""}` });
+  // Every number the referee needs to work the answer out for itself: the dice, the odds
+  // row, the Chaos Factor, which chart or ladder was read, and what the app concluded.
+  const box = el("article", {
+    class: `card ask-card ${result.answer.yes ? "yes" : "no"}${result.answer.exceptional ? " exceptional" : ""}`,
+    "data-bot": "answer",
+    "data-bot-answer": result.answer.key,
+    "data-bot-odds": result.odds.key,
+    "data-bot-chaos": String(result.chaos),
+    "data-bot-how": result.how,
+    "data-bot-mode": result.forMechanic ? "standard" : result.mode,
+    "data-bot-mechanic": result.forMechanic ? "yes" : "no",
+    "data-bot-roll": result.dice ? "" : String(result.roll),
+    "data-bot-dice": result.dice ? result.dice.join(",") : "",
+    "data-bot-oddsmod": result.dice ? String(result.oddsMod) : "",
+    "data-bot-chaosmod": result.dice ? String(result.chaosMod) : "",
+    "data-bot-total": result.dice ? String(result.total) : "",
+    "data-bot-chart": result.bands && result.bands.chart ? result.bands.chart.name : "",
+    "data-bot-event": result.event ? "yes" : "no",
+    "data-bot-double": result.double ? "yes" : "no"
+  });
   add(box,
     el("header", { class: "phase-head" },
       el("h3", { class: "phase-title", text: result.answer.label }),
