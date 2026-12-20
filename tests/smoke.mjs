@@ -219,7 +219,16 @@ await check("walk: the details step rolls every table picked, each on its own d1
 
   const now = (await pills()).length;
   await page.click(".crafter-card .btn-primary");
-  await page.waitForFunction((n) => document.querySelectorAll(".detail-pill").length === n + 7, now, { timeout: 6000 });
+  // Wait for the list to reach n+7 *and stop changing*. The count alone is not enough:
+  // the card is rebuilt, so old and new nodes coexist for a frame and the length passes
+  // through n+7 on the way. Reading then once produced a tail holding the same pill
+  // twice — a torn read, not an eighth roll (the store always held seven).
+  await page.waitForFunction((n) => {
+    const seen = document.querySelectorAll(".detail-pill").length;
+    const stable = window.__pillCount === seen;
+    window.__pillCount = seen;
+    return seen === n + 7 && stable;
+  }, now, { timeout: 6000, polling: "raf" });
 
   // seven separate rolls, on seven different tables - not one roll reused
   const tables = await page.$$eval(".detail-pill", (n) => n.slice(-7).map((p) => p.getAttribute("title")));

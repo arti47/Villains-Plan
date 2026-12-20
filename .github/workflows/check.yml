@@ -9,10 +9,12 @@ on:
   pull_request:
 jobs:
   harnesses:
-    # Pinned, not ubuntu-latest: that label moved to 26.04 and Playwright 1.56.1 refuses to
-    # install a browser there ("Playwright does not support chromium on ubuntu26.04-x64"),
-    # which turned CI red on a commit that touched nothing. Pinning the image is the small
-    # half of the fix; the durable half is moving the Playwright pin forward.
+    # Pinned, not ubuntu-latest. That label moved to 26.04 and turned CI red on a commit
+    # that touched nothing: Playwright 1.56.1 had no browser build for it. The pin is
+    # forward now (1.66.1, which does list ubuntu26.04), so this could go back to
+    # ubuntu-latest - it stays pinned because a runner image that rolls under a pinned
+    # browser is exactly the failure that cost a cycle, and an explicit version is one
+    # line to move when we choose to.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
