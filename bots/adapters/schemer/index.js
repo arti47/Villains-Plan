@@ -15,6 +15,39 @@ const ref = require("./referee");
 
 const MODES = ["solo", "solo-check", "solo-track"];
 
+/* Prepares the page for a picture. Every stored time comes from Date.now(), so freezing it
+   makes the dates on a card, in the log and in the session record repeat exactly instead
+   of changing with every run. Nothing else in the app reads the clock: ids come from
+   crypto.getRandomValues, and timers use their own. */
+const PICTURE_INIT = `(() => {
+  const FIXED = new Date("2026-06-15T19:30:00Z").getTime();
+  const Real = Date;
+  const Frozen = function (...args) {
+    if (!(this instanceof Frozen)) return new Real(FIXED).toString();
+    return args.length ? new Real(...args) : new Real(FIXED);
+  };
+  Frozen.prototype = Real.prototype;
+  Frozen.now = () => FIXED;
+  Frozen.parse = Real.parse;
+  Frozen.UTC = Real.UTC;
+  globalThis.Date = Frozen;
+  /* Toasts fade on their own, so whether one is in the picture depends on timing. Masking
+     them only moved the problem: a mask is painted where the element sits, so the block
+     landed in the middle of the screen instead. Hide them for pictures and nothing is
+     painted over anything. */
+  const hideToasts = () => {
+    const host = document.head || document.documentElement;
+    // This script runs before the app's own, which is before the document has a head:
+    // the first attempt is usually too early, so wait for one that is not.
+    if (!host) { document.addEventListener("DOMContentLoaded", hideToasts, { once: true }); return; }
+    const css = document.createElement("style");
+    css.textContent = ".toast-region, #toast-region { display: none !important; }";
+    host.append(css);
+  };
+  hideToasts();
+})();`;
+
+
 module.exports = {
   name: "Schemer",
   appRoot: ".",                 // the app is the repository root: no build step (§5, LOCKED)
@@ -355,7 +388,14 @@ module.exports = {
      Dice are set wherever a picture shows a result, so the same roll is on screen every
      run. Masks cover the only things that cannot be made to repeat: the clocks. */
   ui: {
-    mask: [".phase-date", ".log-time", ".record-time"],
+    /* The clocks, and the toasts: a toast fades on its own, so whether one is on screen
+       when the picture is taken depends on timing, not on the layout. */
+    /* A toast fades on its own, so whether one is in the picture is a matter of timing,
+       not of layout. The clocks are handled by freezing the clock instead of masking
+       them (FROZEN_CLOCK below): a mask is painted where the element sits, and the
+       reveal card's date sits behind the fixed bars, so masking it painted a block over
+       the tab bar in every picture of that screen. Frozen, the dates simply repeat. */
+    mask: [],   // nothing needs masking: the clock is frozen and toasts are hidden (PICTURE_INIT)
 
     async setup(u) {
       await makeAdventure(u, "The General Who Did Not Go Home");
@@ -390,8 +430,14 @@ module.exports = {
 
       { name: "Reveal", async open(u) { await u.go("#/reveal"); } },
       { name: "Reveal · just earned", async open(u) {
-        await u.eval(() => window.__setDice([[10, 9], [100, 44], [100, 7], [100, 7]]));
+        // Two phases are known by now, so the bonus is +4 and a d10 of 3 totals 7: the
+        // End Goal holds and the picture shows an ordinary phase reveal, which is the
+        // state a player sees most. The keywords match, so the doubles note shows too.
+        await u.eval(() => window.__setDice([[10, 3], [100, 44], [100, 7], [100, 7]]));
         await earnOnce(u);
+        // the card is below the threshold card: show the thing the screen is named for
+        await u.eval(() => { const c = document.querySelector("[data-bot=reveal]"); if (c) c.scrollIntoView({ block: "start" }); });
+        await u.wait(150);
       } },
 
       { name: "Scene", async open(u) { await u.go("#/scene"); } },
@@ -412,12 +458,16 @@ module.exports = {
       { name: "Ask · the answer", async open(u) {
         await goAsk(u);
         await u.eval(() => window.__setDice([[100, 11], [100, 52], [100, 31], [100, 68]]));
-        await askOnce(u);   // 11 is a double: the answer and a random event together
+        await askOnce(u);
+        await u.eval(() => { const c = document.querySelector("[data-bot=answer]"); if (c) c.scrollIntoView({ block: "center" }); });
+        await u.wait(150);   // 11 is a double: the answer and a random event together
       } },
       { name: "Ask · the Fate Check", async open(u) {
         await goCheck(u);
         await u.eval(() => window.__setDice([[10, 6], [10, 5]]));
         await askOnce(u);
+        await u.eval(() => { const c = document.querySelector("[data-bot=answer]"); if (c) c.scrollIntoView({ block: "center" }); });
+        await u.wait(150);
       } },
       { name: "Discover Meaning", async open(u) { await u.go("#/meaning"); } },
 
@@ -425,7 +475,7 @@ module.exports = {
       { name: "Rules library", async open(u) { await u.go("#/rules"); } },
       { name: "Tutorial", async open(u) { await u.go("#/tutorial"); } },
       { name: "Settings", async open(u) { await u.go("#/settings"); } },
-    ],
+    ].map((screen) => ({ init: PICTURE_INIT, ...screen })),
   },
 
   // ---------------------------------------------------------------- the session

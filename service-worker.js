@@ -1,6 +1,6 @@
 // service-worker.js — app shell cached, navigations network-first.
 // CACHE_VERSION is bumped on ANY shipped-file change (CLAUDE.md §10.7).
-const CACHE_VERSION = "schemer-v22";
+const CACHE_VERSION = "schemer-v23";
 const SHELL = [
   "./",
   "./index.html",

@@ -1,0 +1,83 @@
+[
+ {
+  "at": "2026-12-20T07:00:56.475Z",
+  "pictures": 80,
+  "same": 0,
+  "changed": 0,
+  "fresh": 80,
+  "fails": 83,
+  "warns": 21
+ },
+ {
+  "at": "2026-12-20T07:16:11.293Z",
+  "pictures": 80,
+  "same": 0,
+  "changed": 0,
+  "fresh": 80,
+  "fails": 80,
+  "warns": 0
+ },
+ {
+  "at": "2026-12-20T07:17:51.959Z",
+  "pictures": 80,
+  "same": 0,
+  "changed": 0,
+  "fresh": 80,
+  "fails": 80,
+  "warns": 0
+ },
+ {
+  "at": "2026-12-20T07:19:33.314Z",
+  "pictures": 80,
+  "same": 0,
+  "changed": 0,
+  "fresh": 80,
+  "fails": 80,
+  "warns": 0
+ },
+ {
+  "at": "2026-12-20T07:22:00.280Z",
+  "pictures": 80,
+  "same": 0,
+  "changed": 0,
+  "fresh": 80,
+  "fails": 80,
+  "warns": 0
+ },
+ {
+  "at": "2026-12-20T07:23:47.926Z",
+  "pictures": 80,
+  "same": 0,
+  "changed": 0,
+  "fresh": 80,
+  "fails": 100,
+  "warns": 0
+ },
+ {
+  "at": "2026-12-20T07:25:18.735Z",
+  "pictures": 80,
+  "same": 0,
+  "changed": 0,
+  "fresh": 80,
+  "fails": 80,
+  "warns": 0
+ },
+ {
+  "at": "2026-12-20T07:26:55.798Z",
+  "pictures": 80,
+  "same": 0,
+  "changed": 0,
+  "fresh": 80,
+  "fails": 0,
+  "warns": 0
+ },
+ {
+  "at": "2026-12-20T07:27:58.792Z",
+  "pictures": 80,
+  "same": 80,
+  "changed": 0,
+  "fresh": 0,
+  "fails": 0,
+  "warns": 0
+ }
+]

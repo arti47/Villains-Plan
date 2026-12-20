@@ -313,6 +313,9 @@ textarea { min-height: 5.5rem; resize: vertical; }
 }
 .app-header-actions a[aria-current="page"] { color: var(--crimson); }
 .row-actions, .pivot-actions, .chip-row, .fate-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+/* A chip row already wraps, but a single long chip ("Character Traits & Flaws") could
+   still be wider than the card it sits in once the text doubled. */
+.chip { max-width: 100%; }
 
 /* ------------------------------------------------------------ lists */
 .villain-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; }
@@ -355,8 +358,11 @@ textarea { min-height: 5.5rem; resize: vertical; }
 .scene-card.interrupt { border-left-color: var(--crimson); }
 .guidance.provisional { border-color: var(--gold); }
 .mythic-list { list-style: none; padding: 0; margin: 0.4rem 0; }
-.mythic-row { display: flex; align-items: center; gap: 0.4rem; border-top: 1px solid var(--rule); padding: 0.3rem 0; }
-.mythic-text { flex: 1 1 auto; font-size: 0.92rem; }
+/* Wraps rather than overflowing: at the largest text size the entry plus its three
+   controls are wider than a 390px phone, and the row used to push the page sideways
+   (found by the UI check's large-text pass; the layout probes only test normal text). */
+.mythic-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; border-top: 1px solid var(--rule); padding: 0.3rem 0; }
+.mythic-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: 0.92rem; }
 .mythic-entries { color: var(--crimson); letter-spacing: 0.1em; font-size: 0.7rem; }
 .track-card { border-left: 3px solid var(--gold); }
 .track-bar { display: flex; flex-wrap: wrap; gap: 3px; margin: 0.5rem 0; }
@@ -381,8 +387,10 @@ textarea { min-height: 5.5rem; resize: vertical; }
 
 /* ------------------------------------------------------------ oracle */
 .odds-row { margin-bottom: 0.4rem; }
-.band-row { display: flex; align-items: center; gap: 0.5rem; min-height: 26px; }
-.band-name { flex: 0 0 8.2rem; font-size: 0.78rem; color: var(--ink-soft); }
+/* Same: 8.2rem is 8.2 × the text size, so at 200% the label alone is two-thirds of a
+   phone and the bar beside it ran off the card. It may shrink now, and the row wraps. */
+.band-row { display: flex; align-items: center; gap: 0.5rem; min-height: 26px; flex-wrap: wrap; }
+.band-name { flex: 0 1 8.2rem; min-width: 0; font-size: 0.78rem; color: var(--ink-soft); }
 .band-bar { height: 0.6rem; border-radius: 999px; min-width: 3px; background: var(--ink-faint); }
 .band-bar.band-yes { background: var(--gold); }
 .band-bar.band-exceptional-yes { background: var(--gold-soft); }
