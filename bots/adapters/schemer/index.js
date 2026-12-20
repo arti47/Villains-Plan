@@ -74,8 +74,24 @@ module.exports = {
       try { localStorage.setItem("schemer.v1.tutorial", "seen"); } catch (_) {}
       try {
         const seeded = Math.random;
+        /* Every die in the app is randomBelow(n): it fills a Uint32Array from
+           crypto.getRandomValues and takes v % n, rejecting values above the unbiased
+           limit. So one queue drives every roll - push (face - 1) and the next die of
+           any size comes up at that face. window.__setDice is the rulebook hook;
+           when the queue is empty the seeded stream takes over again. */
+        const queue = [];
+        window.__setDice = (list) => {
+          for (const entry of list || []) {
+            const value = Array.isArray(entry) ? entry[1] : entry;
+            queue.push((Number(value) - 1) >>> 0);
+          }
+          return queue.length;
+        };
+        window.__diceQueued = () => queue.length;
         crypto.getRandomValues = (arr) => {
-          for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(seeded() * 4294967296) >>> 0;
+          for (let i = 0; i < arr.length; i++) {
+            arr[i] = queue.length ? queue.shift() : (Math.floor(seeded() * 4294967296) >>> 0);
+          }
           return arr;
         };
       } catch (_) {}
@@ -89,61 +105,61 @@ module.exports = {
      proves the checked rules that actually ran — the report's coverage matrix says which. */
   rules: [
     // ---- The Villain's Plan (MM69) — the reveal engine
-    { id: "end-goal-roll", rule: "d10 + 2 per known phase; 11 or more reveals the End Goal", cite: "MM69:p21", status: "checked" },
-    { id: "end-goal-bonus", rule: "+2 for each known phase; only phases count, not the End Goal or a pivot", cite: "MM69:p21 (A2)", status: "checked" },
-    { id: "reveal-order", rule: "The End Goal Roll comes first, then the Focus roll on the table it selected, then two keywords", cite: "MM69:p20", status: "checked" },
-    { id: "end-goal-once", rule: "The End Goal is revealed once per adventure; there is nothing left to discover after it", cite: "MM69:p21 (A1)", status: "checked" },
-    { id: "focus-tables", rule: "A d100 on the Focus table gives one row: Villain Plan Focus for a phase, End Goal Focus for the finale", cite: "MM69:p18-22", status: "checked" },
-    { id: "no-context", rule: "The top rows (81-100 on Villain Plan Focus, 84-100 on End Goal Focus) are No Context: a result, not a re-roll", cite: "MM69:p18,22 (A4)", status: "checked" },
-    { id: "plot-twists", rule: "Two d100 rolls on the hundred-word Plot Twists list", cite: "MM69:p23-24", status: "checked" },
-    { id: "doubles", rule: "Two keywords that match are amplification, kept and never re-rolled", cite: "MM69:p23 (A5)", status: "checked" },
-    { id: "earned-discovery", rule: "A reveal is earned by the player's judgement, never rolled for and never prompted", cite: "MM69:p18 (A8)", status: "manual", why: "A Permission: that the control rolls no dice is asserted by the unit harness, and nothing on screen could show it" },
-    { id: "leads", rule: "Every phase explains one thing and opens another", cite: "MM69:p19", status: "manual", why: "Guidance about prose the bot cannot judge" },
-    { id: "coherence", rule: "The End Goal must unify the phases before it", cite: "MM69:p22", status: "manual", why: "Guidance about prose the bot cannot judge" },
-    { id: "pivot-gate", rule: "A Pivot Plan needs the villain alive, underlings at large, or a failsafe set in advance", cite: "MM69:p25", status: "gap", why: "The arc flow stops at the Foiling boundary; reaching the pivot needs a defeated plan the bots do not stage yet" },
-    { id: "pivot-once", rule: "One Pivot Plan per adventure; a second needs an explicit override", cite: "MM69:p26 (A6)", status: "gap", why: "Same: the pivot arc is not reached in these three modes" },
-    { id: "pivot-length", rule: "Reveal the pivot in the next scene; keep it to one to three scenes", cite: "MM69:p26", status: "manual", why: "Pacing guidance with no number on screen" },
-    { id: "villain-behind", rule: "End Goal Focus 73-76 lets you name a villain behind the villain", cite: "MM69:p22", status: "gap", why: "One row of one table: the bots would have to roll it to exercise the control" },
+    { id: "end-goal-roll", rule: "d10 + 2 per known phase; 11 or more reveals the End Goal", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 21", status: "checked" },
+    { id: "end-goal-bonus", rule: "+2 for each known phase; only phases count, not the End Goal or a pivot", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 21 (A2)", status: "checked" },
+    { id: "reveal-order", rule: "The End Goal Roll comes first, then the Focus roll on the table it selected, then two keywords", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 20", status: "checked" },
+    { id: "end-goal-once", rule: "The End Goal is revealed once per adventure; there is nothing left to discover after it", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 21 (A1)", status: "checked" },
+    { id: "focus-tables", rule: "A d100 on the Focus table gives one row: Villain Plan Focus for a phase, End Goal Focus for the finale", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), pp. 18-22", status: "checked" },
+    { id: "no-context", rule: "The top rows (81-100 on Villain Plan Focus, 84-100 on End Goal Focus) are No Context: a result, not a re-roll", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), pp. 18 and 22 (A4)", status: "checked" },
+    { id: "plot-twists", rule: "Two d100 rolls on the hundred-word Plot Twists list", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), pp. 23-24", status: "checked" },
+    { id: "doubles", rule: "Two keywords that match are amplification, kept and never re-rolled", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 23 (A5)", status: "checked" },
+    { id: "earned-discovery", rule: "A reveal is earned by the player's judgement, never rolled for and never prompted", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 18 (A8)", status: "manual", why: "A Permission: that the control rolls no dice is asserted by the unit harness, and nothing on screen could show it" },
+    { id: "leads", rule: "Every phase explains one thing and opens another", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 19", status: "manual", why: "Guidance about prose the bot cannot judge" },
+    { id: "coherence", rule: "The End Goal must unify the phases before it", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 22", status: "manual", why: "Guidance about prose the bot cannot judge" },
+    { id: "pivot-gate", rule: "A Pivot Plan needs the villain alive, underlings at large, or a failsafe set in advance", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 25", status: "gap", why: "The arc flow stops at the Foiling boundary; reaching the pivot needs a defeated plan the bots do not stage yet" },
+    { id: "pivot-once", rule: "One Pivot Plan per adventure; a second needs an explicit override", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 26 (A6)", status: "gap", why: "Same: the pivot arc is not reached in these three modes" },
+    { id: "pivot-length", rule: "Reveal the pivot in the next scene; keep it to one to three scenes", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 26", status: "manual", why: "Pacing guidance with no number on screen" },
+    { id: "villain-behind", rule: "End Goal Focus 73-76 lets you name a villain behind the villain", cite: "Rulebook - The Villain's Plan (Mythic Magazine 69), p. 22", status: "gap", why: "One row of one table: the bots would have to roll it to exercise the control" },
 
     // ---- The oracle (One-Page Mythic, GME2e)
-    { id: "fate-chart", rule: "1d100 against the odds row at the Chaos Factor gives Exceptional Yes / Yes / No / Exceptional No", cite: "GME2e, the Fate Chart", status: "checked" },
-    { id: "fate-check", rule: "2d10 added, plus the odds modifier and the chaos modifier: 18+ Exceptional Yes, 11+ Yes, 4 or less Exceptional No", cite: "GME2e, the Fate Check (A34)", status: "checked" },
-    { id: "variant-charts", rule: "Mid-, Low- and No-Chaos each read their own chart, whose columns group the nine Chaos Factors", cite: "GME2e (A36)", status: "checked" },
-    { id: "random-event", rule: "On the chart a double-digit d100 (11, 22 … 99) fires a random event; on the Check, both dice the same and at or under the Chaos Factor", cite: "GME2e / OPM (A12)", status: "checked" },
-    { id: "odds-default", rule: "Odds default to 50/50, which is also where an unknown odds key falls back to", cite: "GME2e (A11)", status: "checked" },
-    { id: "mechanic-chaos-5", rule: "A question standing in for a game rule is read at Chaos Factor 5, whatever the actual chaos is", cite: "GME2e, quoted (A30)", status: "checked" },
-    { id: "event-focus", rule: "A random event is an Event Focus roll and then two Action words", cite: "GME2e, Random Event Focus", status: "gap", why: "The bots read that an event fired, not the focus row and its words" },
-    { id: "discover-meaning", rule: "One word at a time from a meaning table, for as long as it takes", cite: "OPM / GME2e (A15)", status: "gap", why: "The Meaning screen is not played by these three modes" },
+    { id: "fate-chart", rule: "1d100 against the odds row at the Chaos Factor gives Exceptional Yes / Yes / No / Exceptional No", cite: "Rulebook - Mythic GME 2e, the Fate Chart - page not known", status: "checked" },
+    { id: "fate-check", rule: "2d10 added, plus the odds modifier and the chaos modifier: 18+ Exceptional Yes, 11+ Yes, 4 or less Exceptional No", cite: "Rulebook - Mythic GME 2e, the Fate Check - page not known (A34)", status: "checked" },
+    { id: "variant-charts", rule: "Mid-, Low- and No-Chaos each read their own chart, whose columns group the nine Chaos Factors", cite: "Rulebook - Mythic GME 2e, the Mid-, Low- and No-Chaos Fate Charts - page not known (A36)", status: "checked" },
+    { id: "random-event", rule: "On the chart a double-digit d100 (11, 22 … 99) fires a random event; on the Check, both dice the same and at or under the Chaos Factor", cite: "Rulebook - Mythic GME 2e, Random Events - page not known (A12)", status: "checked" },
+    { id: "odds-default", rule: "Odds default to 50/50, which is also where an unknown odds key falls back to", cite: "Rulebook - Mythic GME 2e, Fate Questions - page not known (A11)", status: "checked" },
+    { id: "mechanic-chaos-5", rule: "A question standing in for a game rule is read at Chaos Factor 5, whatever the actual chaos is", cite: "Rulebook - Mythic GME 2e, Fate Questions standing in for a game rule - page not known, quoted (A30)", status: "checked" },
+    { id: "event-focus", rule: "A random event is an Event Focus roll and then two Action words", cite: "Rulebook - Mythic GME 2e, the Random Event Focus Table - page not known", status: "gap", why: "The bots read that an event fired, not the focus row and its words" },
+    { id: "discover-meaning", rule: "One word at a time from a meaning table, for as long as it takes", cite: "Rulebook - Mythic GME 2e, Meaning Tables / One-Page Mythic - page not known (A15)", status: "gap", why: "The Meaning screen is not played by these three modes" },
 
     // ---- Scenes and the Chaos Factor (GME2e)
-    { id: "scene-test", rule: "1d10 against the Chaos Factor: over it the scene is Expected; at or under, odd is Altered and even is Interrupt", cite: "GME2e, testing the expected scene", status: "checked" },
-    { id: "chaos-start", rule: "The Chaos Factor starts at 5", cite: "GME2e", status: "checked" },
-    { id: "chaos-movement", rule: "In control drops the Chaos Factor by one, out of control raises it by one", cite: "GME2e, bookkeeping", status: "checked" },
-    { id: "chaos-range", rule: "The Chaos Factor is held between 1 and 9", cite: "GME2e", status: "checked" },
-    { id: "random-chaos", rule: "Random Chaos rolls a d10 at the end of a scene: equal or under drops it, over raises it", cite: "GME2e, chaos variations", status: "gap", why: "No mode selects Random Chaos; the other three variants are covered through the charts" },
-    { id: "scene-adjustment", rule: "An Altered scene rolls 1d10 on the Scene Adjustment Table; 7-10 makes two adjustments", cite: "GME2e, Scene Adjustment Table (A27)", status: "gap", why: "The bots take whatever scene the test gives and do not yet roll the adjustment" },
-    { id: "bookkeeping", rule: "At the end of a scene: update the lists, then adjust the Chaos Factor", cite: "GME2e, bookkeeping", status: "manual", why: "The list half is the player's judgement about what the scene introduced" },
+    { id: "scene-test", rule: "1d10 against the Chaos Factor: over it the scene is Expected; at or under, odd is Altered and even is Interrupt", cite: "Rulebook - Mythic GME 2e, Scenes: testing the expected scene - page not known", status: "checked" },
+    { id: "chaos-start", rule: "The Chaos Factor starts at 5", cite: "Rulebook - Mythic GME 2e, the Chaos Factor - page not known", status: "checked" },
+    { id: "chaos-movement", rule: "In control drops the Chaos Factor by one, out of control raises it by one", cite: "Rulebook - Mythic GME 2e, Scenes: Bookkeeping - page not known", status: "checked" },
+    { id: "chaos-range", rule: "The Chaos Factor is held between 1 and 9", cite: "Rulebook - Mythic GME 2e, the Chaos Factor - page not known", status: "checked" },
+    { id: "random-chaos", rule: "Random Chaos rolls a d10 at the end of a scene: equal or under drops it, over raises it", cite: "Rulebook - Mythic GME 2e, Chaos Variations - page not known", status: "gap", why: "No mode selects Random Chaos; the other three variants are covered through the charts" },
+    { id: "scene-adjustment", rule: "An Altered scene rolls 1d10 on the Scene Adjustment Table; 7-10 makes two adjustments", cite: "Rulebook - Mythic GME 2e, the Scene Adjustment Table - page not known (A27)", status: "gap", why: "The bots take whatever scene the test gives and do not yet roll the adjustment" },
+    { id: "bookkeeping", rule: "At the end of a scene: update the lists, then adjust the Chaos Factor", cite: "Rulebook - Mythic GME 2e, Scenes: Bookkeeping - page not known", status: "manual", why: "The list half is the player's judgement about what the scene introduced" },
 
     // ---- The two lists (GME2e)
-    { id: "lists-shape", rule: "Threads and Characters each have 25 lines in five sections of five", cite: "GME2e, the lists", status: "checked" },
-    { id: "list-weighting", rule: "Something prominent earns another line, to a maximum of three", cite: "GME2e, the lists", status: "checked" },
-    { id: "list-selection", rule: "A section die sized to the active sections, then 1d10 for the line, two faces per line; a blank line reads Choose", cite: "GME2e, lists as random tables (A28)", status: "checked" },
-    { id: "list-cleanup", rule: "On a full sheet every kept element carries across with one line, except ones holding three, which carry two", cite: "GME2e, quoted (A29)", status: "gap", why: "Filling 25 lines takes longer than a quick run; the unit harness pins all three cases" },
+    { id: "lists-shape", rule: "Threads and Characters each have 25 lines in five sections of five", cite: "Rulebook - Mythic GME 2e, Threads and Characters Lists - page not known", status: "checked" },
+    { id: "list-weighting", rule: "Something prominent earns another line, to a maximum of three", cite: "Rulebook - Mythic GME 2e, Threads and Characters Lists - page not known", status: "checked" },
+    { id: "list-selection", rule: "A section die sized to the active sections, then 1d10 for the line, two faces per line; a blank line reads Choose", cite: "Rulebook - Mythic GME 2e, Lists As Random Tables - page not known (A28)", status: "checked" },
+    { id: "list-cleanup", rule: "On a full sheet every kept element carries across with one line, except ones holding three, which carry two", cite: "Rulebook - Mythic GME 2e, Lists As Random Tables: clean-up - page not known, quoted (A29)", status: "gap", why: "Filling 25 lines takes longer than a quick run; the unit harness pins all three cases" },
 
     // ---- The Thread Progress Track (GME2e)
-    { id: "progress-track", rule: "A focus thread gets a track of 10, 15 or 20 points", cite: "GME2e, the Thread Progress Track", status: "checked" },
-    { id: "track-awards", rule: "Progress in a scene is 2 points; a flashpoint is 2 points", cite: "GME2e, Progress and Flashpoint", status: "checked" },
-    { id: "track-phases", rule: "The track runs in phases of five points; a phase that ends without a flashpoint triggers one", cite: "GME2e, Thread Progress Track Flashpoint", status: "checked" },
-    { id: "plot-armour", rule: "Until the track fills, the focus thread cannot be resolved", cite: "GME2e, Plot Armor", status: "checked" },
-    { id: "discovery-check", rule: "When progress stalls, ask at no worse than 50/50, then roll 1d10 plus the current points", cite: "GME2e, Discovery Checks", status: "checked" },
-    { id: "discovery-answers", rule: "An Exceptional Yes rolls the table twice; an Exceptional No bars another Discovery Check for the rest of the scene", cite: "GME2e, Discovery Fate Question (A37)", status: "gap", why: "Which answer comes up is the dice's business; the bot reads the gate but does not force each branch" },
-    { id: "conclusion", rule: "A full track gives the Conclusion: a random event at Current Context, with the plot armour off", cite: "GME2e, Conclusion", status: "gap", why: "Filling a 10-point track needs more beats than a quick run has" },
+    { id: "progress-track", rule: "A focus thread gets a track of 10, 15 or 20 points", cite: "Rulebook - Mythic GME 2e, The Thread Progress Track - page not known", status: "checked" },
+    { id: "track-awards", rule: "Progress in a scene is 2 points; a flashpoint is 2 points", cite: "Rulebook - Mythic GME 2e, The Thread Progress Track: Progress and Flashpoint - page not known", status: "checked" },
+    { id: "track-phases", rule: "The track runs in phases of five points; a phase that ends without a flashpoint triggers one", cite: "Rulebook - Mythic GME 2e, The Thread Progress Track: Thread Progress Track Flashpoint - page not known", status: "checked" },
+    { id: "plot-armour", rule: "Until the track fills, the focus thread cannot be resolved", cite: "Rulebook - Mythic GME 2e, The Thread Progress Track: Plot Armor - page not known", status: "checked" },
+    { id: "discovery-check", rule: "When progress stalls, ask at no worse than 50/50, then roll 1d10 plus the current points", cite: "Rulebook - Mythic GME 2e, The Thread Progress Track: Discovery Checks - page not known", status: "checked" },
+    { id: "discovery-answers", rule: "An Exceptional Yes rolls the table twice; an Exceptional No bars another Discovery Check for the rest of the scene", cite: "Rulebook - Mythic GME 2e, The Thread Progress Track: Discovery Fate Question - page not known (A37)", status: "gap", why: "Which answer comes up is the dice's business; the bot reads the gate but does not force each branch" },
+    { id: "conclusion", rule: "A full track gives the Conclusion: a random event at Current Context, with the plot armour off", cite: "Rulebook - Mythic GME 2e, The Thread Progress Track: Conclusion - page not known", status: "gap", why: "Filling a 10-point track needs more beats than a quick run has" },
 
     // ---- The Villain Crafter (MM41)
-    { id: "villain-archetype", rule: "A d100 for the villain's archetype, which emits the modifiers everything after it carries", cite: "MM41:p6-7", status: "gap", why: "The Villain screen is not played by these three modes" },
-    { id: "crafter-modifiers", rule: "The archetype modifies the organization roll; both modify lieutenants and minions", cite: "MM41:p10-15 (A16)", status: "gap", why: "Same; the unit harness pins the article's own worked example" },
-    { id: "crafter-cascades", rule: "Double Archetypes, Upscale and Teamwork each roll again, and each re-rolls itself", cite: "MM41:p7,11,15 (A18)", status: "gap", why: "Same" },
-    { id: "villain-statistics", rule: "A villain's statistics come from whatever game you are playing", cite: "MM41:p16", status: "manual", why: "Explicitly out of scope: this app has no game system attached (§3.18)" },
+    { id: "villain-archetype", rule: "A d100 for the villain's archetype, which emits the modifiers everything after it carries", cite: "Rulebook - The Villain Crafter (Mythic Magazine 41), pp. 6-7", status: "gap", why: "The Villain screen is not played by these three modes" },
+    { id: "crafter-modifiers", rule: "The archetype modifies the organization roll; both modify lieutenants and minions", cite: "Rulebook - The Villain Crafter (Mythic Magazine 41), pp. 10-15 (A16)", status: "gap", why: "Same; the unit harness pins the article's own worked example" },
+    { id: "crafter-cascades", rule: "Double Archetypes, Upscale and Teamwork each roll again, and each re-rolls itself", cite: "Rulebook - The Villain Crafter (Mythic Magazine 41), pp. 7, 11 and 15 (A18)", status: "gap", why: "Same" },
+    { id: "villain-statistics", rule: "A villain's statistics come from whatever game you are playing", cite: "Rulebook - The Villain Crafter (Mythic Magazine 41), p. 16", status: "manual", why: "Explicitly out of scope: this app has no game system attached (§3.18)" },
   ],
 
   /* Planted bugs: each is put into a file as it is served (the repository is not touched)
@@ -166,6 +182,250 @@ module.exports = {
     caster: { odds: "50-50", control: "in" },
     cautious: { odds: "unlikely", control: "in" },
     chaos: { odds: "very-likely", control: "out" },
+  },
+
+  /* ---------------------------------------------------------------- the rulebook
+     What `npm run bots:rules` checks, written from the sources and not from the app.
+     The expectations reuse referee.js, which is already this project's independent
+     transcription (A46) — one independent copy, deliberately kept apart from data*.js,
+     rather than two that can drift from each other.
+
+     Every roll goes through the real control. `setDice` drives the app's own dice: every
+     die is randomBelow(n) over crypto.getRandomValues, so one queue (installed by
+     initScript) decides the next face of any size. */
+  rulebook: {
+    mode: "solo",
+    setDice: "(list) => window.__setDice(list)",
+
+    async setup(u) {
+      if (!(await u.has("vitals"))) await makeAdventure(u, "Rules check");
+    },
+
+    /* Fairness and odds, over many rolls through the real buttons. The app has no dice
+       pools, no keep-highest and no keep-lowest: the oracle is one d100 against a chart,
+       or 2d10 added. So the checks are the faces of each die and the published chance of
+       a Yes at the chart's own middle cell. */
+    dice: [
+      { id: "ask-d100", rule: "fate-chart",
+        async prepare(u) { await goAsk(u); },
+        async roll(u) { return askOnce(u); },
+        value: (r) => Number(r.roll),
+        expect: { faces: 100 } },
+
+      { id: "ask-yes-5050", rule: "fate-chart", from: "ask-d100",
+        // 50/50 at chaos 5 is the chart's middle cell: Exceptional Yes 1-10, Yes 11-50.
+        expect: { p: () => 0.50, hit: (r) => /yes$/.test(r.answer) } },
+
+      { id: "ask-exceptional-5050", rule: "fate-chart", from: "ask-d100",
+        expect: { p: () => 0.10, hit: (r) => r.answer === "exceptional-yes" } },
+
+      { id: "ask-event-doubles", rule: "random-event", from: "ask-d100",
+        // 11, 22 … 99 fire a random event; a flat 100 does not. Nine faces in a hundred.
+        expect: { p: () => 0.09, hit: (r) => r.event === "yes" } },
+
+      { id: "check-2d10", rule: "fate-check",
+        async prepare(u) { await goAsk(u); await u.tap("resolution", { where: { resolution: "check" } }); await u.wait(150); },
+        async roll(u) { return askOnce(u); },
+        value: (r) => String(r.dice).split(",").map(Number),
+        expect: { faces: 10 } },
+
+      { id: "check-yes-5050", rule: "fate-check", from: "check-2d10",
+        // 50/50 and chaos 5 are both +0, so the total is the raw 2d10: 55 of 100 pairs
+        // reach 11 or more.
+        expect: { p: () => 0.55, hit: (r) => /yes$/.test(r.answer) } },
+
+      { id: "scene-d10", rule: "scene-test",
+        async prepare(u) { await u.go("#/scene"); await u.wait(150); },
+        async roll(u) { return sceneOnce(u); },
+        value: (r) => Number(r.d10),
+        expect: { faces: 10 } },
+    ],
+
+    /* The worked examples and the edge values: exactly on the target, one past it, the
+       best and worst faces, and modifiers that cancel out. The dice are set first. */
+    cases: [
+      // ---- the Fate Chart's middle cell, at every boundary it publishes
+      ...[[10, "exceptional-yes"], [11, "yes"], [50, "yes"], [51, "no"], [90, "no"], [91, "exceptional-no"]]
+        .map(([roll, want]) => ({
+          id: `chart-5050-${roll}`, rule: "fate-chart", kind: "edge",
+          cite: "Rulebook - GME2e, the Fate Chart (50/50 at Chaos Factor 5)",
+          dice: [[100, roll]],
+          async run(u) { await goAsk(u); return askOnce(u); },
+          expect: (r) => (r.answer === want ? []
+            : [`a d100 of ${roll} at 50/50, chaos 5 is ${want}; the app says ${r.answer}`]),
+        })),
+
+      { id: "chart-event-11", rule: "random-event", kind: "edge",
+        cite: "Rulebook - GME2e, Random Events (a double-digit roll)",
+        dice: [[100, 11]],
+        async run(u) { await goAsk(u); return askOnce(u); },
+        expect: (r) => (r.event === "yes" ? [] : ["a d100 of 11 is a double and must fire a random event; it did not"]) },
+
+      { id: "chart-event-100", rule: "random-event", kind: "edge",
+        cite: "Rulebook - GME2e, Random Events (100 is not a double)",
+        dice: [[100, 100]],
+        async run(u) { await goAsk(u); return askOnce(u); },
+        expect: (r) => (r.event === "no" ? [] : ["a flat 100 is not a double-digit roll and must fire no event; one fired"]) },
+
+      // ---- the Fate Check's thresholds. At 50/50 and chaos 5 both modifiers are 0,
+      //      so the total is the raw 2d10 and each threshold can be hit exactly.
+      /* Both sides of every threshold. The 5 and the 18 matter as much as the 4 and the
+         17: a planted "Exceptional No at 5 or less" slipped past the first version of
+         these cases, which only ever tested a total of 4. */
+      ...[[[9, 9], 18, "exceptional-yes"], [[9, 8], 17, "yes"], [[6, 5], 11, "yes"],
+          [[6, 4], 10, "no"], [[1, 4], 5, "no"], [[1, 3], 4, "exceptional-no"]]
+        .map(([pair, total, want]) => ({
+          id: `check-${total}`, rule: "fate-check", kind: "edge",
+          cite: "Rulebook - GME2e, the Fate Check (18+ / 11+ / 4 or less)",
+          dice: [[10, pair[0]], [10, pair[1]]],
+          async run(u) { await goCheck(u); return askOnce(u); },
+          expect: (r) => {
+            const bad = [];
+            if (Number(r.total) !== total) bad.push(`${pair[0]}+${pair[1]} at 50/50, chaos 5 totals ${total}; the app shows ${r.total}`);
+            if (r.answer !== want) bad.push(`a total of ${total} is ${want}; the app says ${r.answer}`);
+            return bad;
+          },
+        })),
+
+      { id: "check-event-double-under", rule: "random-event", kind: "edge",
+        cite: "Rulebook - GME2e, the Fate Check (doubles at or under the Chaos Factor)",
+        dice: [[10, 3], [10, 3]],
+        async run(u) { await goCheck(u); return askOnce(u); },
+        expect: (r) => (r.event === "yes" ? [] : ["a double 3 at chaos 5 is at or under it and must fire a random event; it did not"]) },
+
+      { id: "check-event-double-over", rule: "random-event", kind: "edge",
+        cite: "Rulebook - GME2e, the Fate Check (doubles above the Chaos Factor do not)",
+        dice: [[10, 7], [10, 7]],
+        async run(u) { await goCheck(u); return askOnce(u); },
+        expect: (r) => (r.event === "no" ? [] : ["a double 7 at chaos 5 is above it and must fire no event; one fired"]) },
+
+      // ---- the End Goal Roll: the best face on the first reveal still cannot reach 11
+      { id: "endgoal-first-10", rule: "end-goal-roll", kind: "edge",
+        cite: "Rulebook - MM69, The Villain's Plan, p. 21 (d10 + 2 per known phase, against 11)",
+        dice: [[10, 10]],
+        async run(u) { return earnOnce(u); },
+        expect: (r) => {
+          const bad = [];
+          if (Number(r.modifier) !== 0) bad.push(`the first reveal knows no phases, so the bonus is +0; the app used +${r.modifier}`);
+          if (Number(r.total) !== 10) bad.push(`10 + 0 is 10; the app shows ${r.total}`);
+          if (r.fired === "yes") bad.push("a total of 10 does not reach 11, so the End Goal must not fire on the first reveal");
+          return bad;
+        } },
+    ],
+
+    /* Many reveals and many scenes made through the screen, each checked against the
+       rules that must always hold. */
+    random: [
+      { id: "reveals", rule: "end-goal-roll", rules: ["focus-tables", "plot-twists", "no-context", "end-goal-bonus"],
+        count: 24,
+        async make(u) {
+          const r = await earnOnce(u);
+          return { ...r, focus: r._focus, words: r._words };
+        },
+        check: (r) => {
+          const bad = ref.endGoal(r, r.phasesBefore).map((f) => f.message);
+          if (r.focus) bad.push(...ref.noContext(r.focus).map((f) => f.message));
+          if (r.words && r.words.length !== 2) bad.push(`a reveal produced ${r.words.length} keywords; the rules give two`);
+          for (const w of r.words || []) {
+            if (!(Number(w.roll) >= 1 && Number(w.roll) <= 100)) bad.push(`a keyword rolled ${w.roll} on a d100`);
+            if (!w.word) bad.push(`a keyword roll of ${w.roll} produced no word`);
+          }
+          return bad;
+        } },
+
+      { id: "scenes", rule: "scene-test", rules: ["chaos-range"], count: 24,
+        async make(u) { return sceneOnce(u); },
+        check: (r) => [...ref.sceneTest(r).map((f) => f.message), ...ref.chaosRange(Number(r.chaos)).map((f) => f.message)] },
+    ],
+
+    /* Planted changes to the numbers in the data files: each must be caught above. */
+    data: [
+      { file: "data.js", pattern: "threshold: (\\d+)" },
+      { file: "data.js", pattern: "perPhase: (\\d+)" },
+      { file: "data-fate-check.js", pattern: "atLeast: (\\d+)" },
+      { file: "data-fate-check.js", pattern: "atMost: (\\d+)" },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- the screens
+     Every main screen, opened the way a person opens it. `setup` plays enough of a
+     session once that the screens have something on them; its stored data is loaded
+     before each picture, so every screen is shot from the same state.
+
+     Dice are set wherever a picture shows a result, so the same roll is on screen every
+     run. Masks cover the only things that cannot be made to repeat: the clocks. */
+  ui: {
+    mask: [".phase-date", ".log-time", ".record-time"],
+
+    async setup(u) {
+      await makeAdventure(u, "The General Who Did Not Go Home");
+      // two reveals, so the dossier and the Reveal screen have a timeline
+      await u.eval(() => window.__setDice([[10, 4], [100, 37], [100, 12], [100, 61]]));
+      await earnOnce(u);
+      await u.eval(() => window.__setDice([[10, 3], [100, 58], [100, 22], [100, 84]]));
+      await earnOnce(u);
+      // a thread, a character and a track, so the Lists screen is not empty
+      await u.go("#/lists");
+      await u.wait(150);
+      await addListItem(u, "threads", "Find out who is paying the general");
+      await addListItem(u, "characters", "The quartermaster");
+      if (await u.has("track-start", { length: "10" })) {
+        await u.tap("track-start", { where: { length: "10" } });
+        await u.wait(200);
+      }
+    },
+
+    screens: [
+      { name: "First run", storage: false, async open(u) { await u.go("#/dossier"); } },
+      { name: "New adventure", storage: false, async open(u) {
+        await u.go("#/dossier");
+        await u.wait(150);
+        if (await u.has("empty-action", { href: "#/new" })) await u.tap("empty-action", { where: { href: "#/new" } });
+      } },
+
+      { name: "Dossier", async open(u) { await u.go("#/dossier"); } },
+      { name: "Villain", async open(u) { await u.go("#/villain"); } },
+      { name: "Adventures", async open(u) { await u.go("#/adventures"); } },
+      { name: "Session record", async open(u) { await u.go("#/record"); } },
+
+      { name: "Reveal", async open(u) { await u.go("#/reveal"); } },
+      { name: "Reveal · just earned", async open(u) {
+        await u.eval(() => window.__setDice([[10, 9], [100, 44], [100, 7], [100, 7]]));
+        await earnOnce(u);
+      } },
+
+      { name: "Scene", async open(u) { await u.go("#/scene"); } },
+      { name: "Scene · tested", async open(u) {
+        await u.go("#/scene");
+        await u.wait(150);
+        if (!(await u.has("scene"))) {
+          await u.eval(() => window.__setDice([[10, 3]]));   // 3 against chaos 5: an altered scene
+          await u.tap("test-scene");
+          await u.wait(250);
+        }
+      } },
+
+      { name: "Lists", async open(u) { await u.go("#/lists"); } },
+      { name: "Arc", async open(u) { await u.go("#/arc"); } },
+
+      { name: "Ask · before the roll", async open(u) { await goAsk(u); } },
+      { name: "Ask · the answer", async open(u) {
+        await goAsk(u);
+        await u.eval(() => window.__setDice([[100, 11], [100, 52], [100, 31], [100, 68]]));
+        await askOnce(u);   // 11 is a double: the answer and a random event together
+      } },
+      { name: "Ask · the Fate Check", async open(u) {
+        await goCheck(u);
+        await u.eval(() => window.__setDice([[10, 6], [10, 5]]));
+        await askOnce(u);
+      } },
+      { name: "Discover Meaning", async open(u) { await u.go("#/meaning"); } },
+
+      { name: "Roll log", async open(u) { await u.go("#/log"); } },
+      { name: "Rules library", async open(u) { await u.go("#/rules"); } },
+      { name: "Tutorial", async open(u) { await u.go("#/tutorial"); } },
+      { name: "Settings", async open(u) { await u.go("#/settings"); } },
+    ],
   },
 
   // ---------------------------------------------------------------- the session
@@ -309,6 +569,9 @@ module.exports = {
   /* The AI player's driver: what a player can see, in words. */
   drive: {
     route: "() => (location.hash || '#/dossier').slice(1)",
+    // Hash routing, so going back to a screen is setting the hash; the router redraws on
+    // hashchange. Used by the rules checks (u.go) and after an interruption in a UX task.
+    goRoute: "(r) => { const want = String(r).startsWith('#') ? String(r) : '#' + String(r); if (location.hash === want) { location.hash = '#/dossier'; } location.hash = want; }",
     stateLines: `() => {
       const v = document.querySelector('[data-bot=vitals]');
       const out = [];
@@ -380,4 +643,115 @@ async function trackSession(ctx, p) {
     if (s === 1) await ctx.act(p, "has a flashpoint", () => F.scoreTrack(ctx, p, "flashpoint"));
     await ctx.act(p, `ends the scene ${control === "in" ? "in" : "out of"} control`, () => F.endScene(ctx, p, control));
   }
+}
+
+// ---------------------------------------------------------------- rulebook helpers
+/* The rulebook checks act through the same screens a player uses. `u` is play-bots'
+   driver (tap/read/go/…), not the bot context, so these are small and self-contained. */
+async function goAsk(u) {
+  await u.go("#/ask");
+  await u.wait(120);
+  if (await u.has("resolution", { resolution: "chart" })) {
+    const chips = await u.all("resolution");
+    const chart = chips.find((c) => c.resolution === "chart");
+    if (chart && chart.pressed !== "true") await u.tap("resolution", { where: { resolution: "chart" } });
+  }
+  await u.tap("odds", { where: { odds: "50-50" } });
+  await u.wait(80);
+}
+
+async function goCheck(u) {
+  await u.go("#/ask");
+  await u.wait(120);
+  await u.tap("resolution", { where: { resolution: "check" } });
+  await u.wait(120);
+  await u.tap("odds", { where: { odds: "50-50" } });
+  await u.wait(80);
+}
+
+/** One press of Ask, and the answer card it produces. */
+async function askOnce(u) {
+  await u.tap("ask-go");
+  await u.wait(220);
+  return u.read("answer");
+}
+
+/** One scene test, then close the scene so the next one can be tested. */
+async function sceneOnce(u) {
+  await u.go("#/scene");
+  await u.wait(120);
+  if (!(await u.has("scene"))) {
+    await u.tap("test-scene");
+    await u.wait(220);
+  }
+  const scene = await u.read("scene");
+  // end it, so the next call tests a fresh one
+  if (await u.has("end-scene")) {
+    await u.tap("end-scene");
+    await u.wait(180);
+    const actions = await u.all("modal-action");
+    const pick = actions.find((a) => a.label === "In control") || actions.find((a) => /control|Roll for/.test(a.label));
+    if (pick) { await u.tap("modal-action", { where: { label: pick.label } }); await u.wait(200); }
+    await u.closeDialogs();
+    await u.wait(120);
+  }
+  return scene;
+}
+
+/** A new adventure through the wizard, the way a player starts one. */
+async function makeAdventure(u, name) {
+  await u.go("#/adventures");
+  await u.wait(150);
+  if (await u.has("new-adventure")) await u.tap("new-adventure");
+  else if (await u.has("empty-action", { href: "#/new" })) await u.tap("empty-action", { where: { href: "#/new" } });
+  await u.wait(220);
+  await u.type("wizard-field", name, { where: { field: "name" } });
+  await u.tap("wizard-next");
+  await u.wait(200);
+  await u.tap("wizard-next");
+  await u.wait(320);
+}
+
+/**
+ * One earned reveal, with its check, focus and keywords read off its own card.
+ * Once the End Goal is out the control is rightly disabled — there is nothing left to
+ * discover (MM69, one End Goal per adventure) — so the next reveal needs a new adventure.
+ */
+async function earnOnce(u) {
+  await u.go("#/reveal");
+  await u.wait(120);
+  const action = (await u.all("earn-reveal"))[0];
+  if (!action || action.disabled) {
+    await makeAdventure(u, `Rules check ${Date.now().toString(36).slice(-5)}`);
+    await u.go("#/reveal");
+    await u.wait(150);
+  }
+  // Read the phase count HERE, after any new adventure: the bonus belongs to the
+  // adventure this reveal is in, not to whatever was on screen beforehand.
+  const before = await u.read("vitals");
+  const phasesBefore = before ? Number(before.phases) : null;
+  await u.tap("earn-reveal");
+  await u.wait(200);
+  if (await u.has("prompt-field")) {
+    await u.type("prompt-field", "Earned by the bots.");
+    await u.tap("modal-action", { where: { label: "Roll the reveal" } });
+    await u.wait(260);
+  }
+  await u.closeDialogs();
+  await u.wait(140);
+  const card = (await u.all("reveal"))[0];
+  const where = card ? { phase: card.phase } : undefined;
+  const check = await u.read("endgoal-check", where);
+  return { ...(check || {}), phasesBefore, _focus: await u.read("focus", where), _words: await u.all("keyword", where) };
+}
+
+/** Add one element to a list, through the prompt the app opens. */
+async function addListItem(u, kind, text) {
+  if (!(await u.has("list-add", { list: kind }))) return;
+  await u.tap("list-add", { where: { list: kind } });
+  await u.wait(180);
+  if (!(await u.has("prompt-field"))) return;
+  await u.type("prompt-field", text);
+  await u.tap("modal-action", { where: { label: "Add" } });
+  await u.wait(200);
 }
