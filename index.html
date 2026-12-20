@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <!-- Zoom is locked so a stray pinch mid-roll cannot shift the page; Settings carries a
      text-size control to pay that back (§6.2). -->
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- No maximum-scale / user-scalable=no: blocking zoom is an axe-serious failure on every
+     screen, and nothing here depends on it - the layout reflows at 200% text already. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Schemer — reveal a villain's plan one layer at a time. A play aid for The Villain's Plan (Mythic Magazine 69).">
 <meta name="theme-color" content="#14110f">
 <title>Schemer</title>
@@ -15,6 +17,10 @@
 </head>
 <body>
 <a class="skip-link" href="#screen">Skip to the screen</a>
+<!-- The pinned action sits after the screen in the DOM, which is the right reading order
+     and the wrong tab order: on the Oracle screen "Ask" is 36 Tab presses down. A second
+     skip link reaches it in two, the same idiom as the first. (UX bots, far-by-keyboard.) -->
+<a class="skip-link" href="#action-slot">Skip to what to do next</a>
 
 <header class="app-header">
   <a class="brand" href="#/dossier">
@@ -27,11 +33,11 @@
   </div>
 </header>
 
-<div id="resource-header" class="resource-slot"></div>
+<div id="resource-header" class="resource-slot" role="region" aria-label="Where the plan stands"></div>
 
 <main id="screen" tabindex="-1"></main>
 
-<div id="action-slot" class="action-slot"></div>
+<div id="action-slot" class="action-slot" role="region" aria-label="What to do next" tabindex="-1"></div>
 
 <nav id="tabs" class="tab-bar" aria-label="Main"></nav>
 

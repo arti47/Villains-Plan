@@ -1,0 +1,518 @@
+[
+ {
+  "at": "2026-12-12T12:12:11.437Z",
+  "ease": 88,
+  "fails": 18,
+  "warns": 56,
+  "byPersona": {
+   "newbie": 87,
+   "impatient": 87,
+   "rules-veteran": 89,
+   "large-text": 88
+  },
+  "kinds": {
+   "out-of-thumb": 28,
+   "a11y": 9,
+   "stall": 12,
+   "small-target": 12,
+   "jargon": 3,
+   "low-contrast": 3,
+   "a11y-serious": 1,
+   "no-feedback": 4,
+   "dead-tap": 1,
+   "overflow": 1
+  }
+ },
+ {
+  "at": "2026-12-12T12:13:53.029Z",
+  "ease": 92,
+  "fails": 16,
+  "warns": 20,
+  "byPersona": {
+   "newbie": 92,
+   "impatient": 92,
+   "rules-veteran": 92,
+   "large-text": 92
+  },
+  "kinds": {
+   "out-of-thumb": 16,
+   "a11y": 4,
+   "stall": 16
+  }
+ },
+ {
+  "at": "2026-12-12T12:15:12.206Z",
+  "ease": 87,
+  "fails": 17,
+  "warns": 131,
+  "byPersona": {
+   "newbie": 84,
+   "impatient": 85,
+   "rules-veteran": 86,
+   "large-text": 95
+  },
+  "kinds": {
+   "out-of-thumb": 16,
+   "a11y": 28,
+   "small-target": 32,
+   "low-contrast": 46,
+   "a11y-serious": 12,
+   "jargon": 8,
+   "no-feedback": 3,
+   "stall": 1,
+   "overflow": 1,
+   "no-primary": 1
+  }
+ },
+ {
+  "at": "2026-12-20T07:31:46.552Z",
+  "ease": 88,
+  "fails": 20,
+  "warns": 162,
+  "ease:newbie": 82,
+  "ease:impatient": 86,
+  "ease:rules-veteran": 86,
+  "ease:large-text": 97,
+  "taps:first-adventure": 3,
+  "taps:first-reveal": 6,
+  "taps:first-question": 5,
+  "taps:first-scene": 6,
+  "byPersona": {
+   "newbie": 82,
+   "impatient": 86,
+   "rules-veteran": 86,
+   "large-text": 97
+  },
+  "kinds": {
+   "out-of-thumb": 16,
+   "a11y": 34,
+   "small-target": 36,
+   "low-contrast": 56,
+   "a11y-serious": 15,
+   "jargon": 15,
+   "not-easier": 1,
+   "no-feedback": 4,
+   "repeat-stall": 1,
+   "stall": 1,
+   "no-primary": 1,
+   "lost-place": 2
+  }
+ },
+ {
+  "at": "2026-12-20T07:34:42.977Z",
+  "ease": 88,
+  "fails": 23,
+  "warns": 171,
+  "ease:newbie": 82,
+  "ease:impatient": 86,
+  "ease:rules-veteran": 86,
+  "ease:large-text": 97,
+  "taps:first-adventure": 3,
+  "taps:first-reveal": 6,
+  "taps:first-question": 5,
+  "taps:first-scene": 6,
+  "byPersona": {
+   "newbie": 82,
+   "impatient": 86,
+   "rules-veteran": 86,
+   "large-text": 97
+  },
+  "kinds": {
+   "out-of-thumb": 16,
+   "a11y": 40,
+   "small-target": 36,
+   "low-contrast": 56,
+   "a11y-serious": 18,
+   "jargon": 19,
+   "no-feedback": 4,
+   "no-primary": 2,
+   "stall": 1,
+   "lost-place": 2
+  }
+ },
+ {
+  "at": "2026-12-20T07:37:19.005Z",
+  "ease": 88,
+  "fails": 22,
+  "warns": 172,
+  "ease:newbie": 82,
+  "ease:impatient": 85,
+  "ease:rules-veteran": 86,
+  "ease:large-text": 97,
+  "taps:first-adventure": 3,
+  "taps:first-reveal": 6,
+  "taps:first-question": 5,
+  "taps:first-scene": 6,
+  "byPersona": {
+   "newbie": 82,
+   "impatient": 85,
+   "rules-veteran": 86,
+   "large-text": 97
+  },
+  "kinds": {
+   "out-of-thumb": 16,
+   "a11y": 40,
+   "small-target": 37,
+   "low-contrast": 56,
+   "a11y-serious": 18,
+   "jargon": 20,
+   "no-feedback": 3,
+   "no-primary": 1,
+   "stall": 1,
+   "lost-place": 2
+  }
+ },
+ {
+  "at": "2026-12-20T07:40:22.681Z",
+  "ease": 87,
+  "fails": 19,
+  "warns": 172,
+  "ease:newbie": 82,
+  "ease:impatient": 85,
+  "ease:rules-veteran": 86,
+  "ease:large-text": 97,
+  "taps:first-adventure": 3,
+  "taps:first-reveal": 6,
+  "taps:first-question": 5,
+  "taps:first-scene": 6,
+  "byPersona": {
+   "newbie": 82,
+   "impatient": 85,
+   "rules-veteran": 86,
+   "large-text": 97
+  },
+  "kinds": {
+   "out-of-thumb": 16,
+   "a11y": 40,
+   "small-target": 37,
+   "low-contrast": 57,
+   "a11y-serious": 18,
+   "jargon": 19,
+   "no-primary": 1,
+   "no-feedback": 1,
+   "lost-place": 2
+  }
+ },
+ {
+  "at": "2026-12-20T07:44:20.712Z",
+  "ease": 85,
+  "fails": 18,
+  "warns": 330,
+  "ease:newbie": 82,
+  "ease:non-rpg": 84,
+  "ease:rpg-veteran": 86,
+  "ease:rules-veteran": 86,
+  "ease:gm": 86,
+  "ease:child": 84,
+  "ease:parent-child": 85,
+  "ease:second-language": 84,
+  "taps:first-adventure": 3,
+  "taps:first-reveal": 6,
+  "taps:first-question": 5,
+  "taps:first-scene": 6,
+  "byPersona": {
+   "newbie": 82,
+   "non-rpg": 84,
+   "rpg-veteran": 86,
+   "rules-veteran": 86,
+   "gm": 86,
+   "child": 84,
+   "parent-child": 85,
+   "second-language": 84
+  },
+  "kinds": {
+   "out-of-thumb": 32,
+   "a11y": 40,
+   "small-target": 92,
+   "low-contrast": 137,
+   "a11y-serious": 18,
+   "jargon": 25,
+   "no-primary": 1,
+   "lost-place": 3
+  }
+ },
+ {
+  "at": "2026-12-20T07:47:30.030Z",
+  "ease": 86,
+  "fails": 14,
+  "warns": 266,
+  "ease:impatient": 86,
+  "ease:cautious": 84,
+  "ease:lost": 84,
+  "ease:skimmer": 84,
+  "ease:chaos": 85,
+  "ease:large-text": 97,
+  "ease:screen-reader": 86,
+  "ease:one-handed": 84,
+  "byPersona": {
+   "impatient": 86,
+   "cautious": 84,
+   "lost": 84,
+   "skimmer": 84,
+   "chaos": 85,
+   "large-text": 97,
+   "screen-reader": 86,
+   "one-handed": 84
+  },
+  "kinds": {
+   "out-of-thumb": 30,
+   "small-target": 76,
+   "low-contrast": 105,
+   "stall": 1,
+   "no-feedback": 1,
+   "jargon": 23,
+   "lost-place": 3,
+   "no-primary": 1,
+   "a11y": 28,
+   "a11y-serious": 12
+  }
+ },
+ {
+  "at": "2026-12-20T07:50:45.023Z",
+  "ease": 85,
+  "fails": 0,
+  "warns": 234,
+  "ease:small-phone": 84,
+  "ease:tablet": 86,
+  "ease:colour-blind": 84,
+  "ease:low-light": 84,
+  "ease:keyboard": 86,
+  "ease:voice": 84,
+  "ease:bad-network": 84,
+  "byPersona": {
+   "small-phone": 84,
+   "tablet": 86,
+   "colour-blind": 84,
+   "low-light": 84,
+   "keyboard": 86,
+   "voice": 84,
+   "bad-network": 84
+  },
+  "kinds": {
+   "no-primary": 4,
+   "small-target": 77,
+   "low-contrast": 112,
+   "jargon": 21,
+   "out-of-thumb": 16,
+   "far-by-keyboard": 2,
+   "lost-place": 2
+  }
+ },
+ {
+  "at": "2026-12-20T07:54:30.199Z",
+  "ease": 91,
+  "fails": 12,
+  "warns": 129,
+  "ease:newbie": 86,
+  "ease:impatient": 89,
+  "ease:rules-veteran": 91,
+  "ease:large-text": 97,
+  "taps:first-adventure": 3,
+  "taps:first-reveal": 6,
+  "taps:first-question": 5,
+  "taps:first-scene": 6,
+  "byPersona": {
+   "newbie": 86,
+   "impatient": 89,
+   "rules-veteran": 91,
+   "large-text": 97
+  },
+  "kinds": {
+   "out-of-thumb": 16,
+   "a11y": 38,
+   "small-target": 36,
+   "low-contrast": 16,
+   "a11y-serious": 11,
+   "jargon": 18,
+   "no-primary": 2,
+   "repeat-stall": 1,
+   "no-feedback": 1,
+   "lost-place": 2
+  }
+ },
+ {
+  "at": "2026-12-20T12:44:44.964Z",
+  "ease": 92,
+  "fails": 1,
+  "warns": 117,
+  "ease:newbie": 89,
+  "ease:impatient": 91,
+  "ease:rules-veteran": 92,
+  "ease:large-text": 97,
+  "taps:first-adventure": 3,
+  "taps:first-reveal": 7,
+  "taps:first-question": 5,
+  "taps:first-scene": 6,
+  "byPersona": {
+   "newbie": 89,
+   "impatient": 91,
+   "rules-veteran": 92,
+   "large-text": 97
+  },
+  "kinds": {
+   "out-of-thumb": 16,
+   "a11y": 40,
+   "small-target": 38,
+   "jargon": 20,
+   "no-primary": 1,
+   "no-feedback": 1,
+   "lost-place": 2
+  }
+ },
+ {
+  "at": "2026-12-20T13:15:17.132Z",
+  "ease": 91,
+  "fails": 0,
+  "warns": 204,
+  "ease:newbie": 89,
+  "ease:non-rpg": 91,
+  "ease:rpg-veteran": 92,
+  "ease:rules-veteran": 92,
+  "ease:gm": 92,
+  "ease:child": 90,
+  "ease:parent-child": 91,
+  "ease:second-language": 91,
+  "taps:first-adventure": 3,
+  "taps:first-reveal": 7,
+  "taps:first-question": 5,
+  "taps:first-scene": 6,
+  "byPersona": {
+   "newbie": 89,
+   "non-rpg": 91,
+   "rpg-veteran": 92,
+   "rules-veteran": 92,
+   "gm": 92,
+   "child": 90,
+   "parent-child": 91,
+   "second-language": 91
+  },
+  "kinds": {
+   "out-of-thumb": 32,
+   "a11y": 40,
+   "small-target": 98,
+   "jargon": 28,
+   "no-primary": 1,
+   "reading-level": 2,
+   "lost-place": 3
+  }
+ },
+ {
+  "at": "2026-12-20T13:18:15.360Z",
+  "ease": 92,
+  "fails": 1,
+  "warns": 172,
+  "ease:impatient": 91,
+  "ease:cautious": 91,
+  "ease:lost": 91,
+  "ease:skimmer": 91,
+  "ease:chaos": 91,
+  "ease:large-text": 97,
+  "ease:screen-reader": 92,
+  "ease:one-handed": 91,
+  "byPersona": {
+   "impatient": 91,
+   "cautious": 91,
+   "lost": 91,
+   "skimmer": 91,
+   "chaos": 91,
+   "large-text": 97,
+   "screen-reader": 92,
+   "one-handed": 91
+  },
+  "kinds": {
+   "out-of-thumb": 30,
+   "small-target": 80,
+   "stall": 1,
+   "jargon": 28,
+   "lost-place": 5,
+   "no-primary": 1,
+   "a11y": 28
+  }
+ },
+ {
+  "at": "2026-12-20T13:21:22.918Z",
+  "ease": 92,
+  "fails": 0,
+  "warns": 171,
+  "ease:impatient": 91,
+  "ease:cautious": 91,
+  "ease:lost": 91,
+  "ease:skimmer": 91,
+  "ease:chaos": 91,
+  "ease:large-text": 97,
+  "ease:screen-reader": 92,
+  "ease:one-handed": 91,
+  "byPersona": {
+   "impatient": 91,
+   "cautious": 91,
+   "lost": 91,
+   "skimmer": 91,
+   "chaos": 91,
+   "large-text": 97,
+   "screen-reader": 92,
+   "one-handed": 91
+  },
+  "kinds": {
+   "out-of-thumb": 30,
+   "small-target": 80,
+   "jargon": 28,
+   "lost-place": 5,
+   "a11y": 28
+  }
+ },
+ {
+  "at": "2026-12-20T13:24:32.482Z",
+  "ease": 91,
+  "fails": 0,
+  "warns": 133,
+  "ease:small-phone": 91,
+  "ease:tablet": 92,
+  "ease:colour-blind": 91,
+  "ease:low-light": 91,
+  "ease:keyboard": 92,
+  "ease:voice": 91,
+  "ease:bad-network": 91,
+  "byPersona": {
+   "small-phone": 91,
+   "tablet": 92,
+   "colour-blind": 91,
+   "low-light": 91,
+   "keyboard": 92,
+   "voice": 91,
+   "bad-network": 91
+  },
+  "kinds": {
+   "no-primary": 4,
+   "small-target": 81,
+   "jargon": 28,
+   "out-of-thumb": 16,
+   "far-by-keyboard": 2,
+   "lost-place": 2
+  }
+ },
+ {
+  "at": "2026-12-20T14:26:07.410Z",
+  "ease": 100,
+  "fails": 0,
+  "warns": 10,
+  "ease:newbie": 100,
+  "ease:impatient": 100,
+  "ease:rules-veteran": 100,
+  "ease:large-text": 99,
+  "taps:first-adventure": 3,
+  "taps:first-reveal": 7,
+  "taps:first-question": 5,
+  "taps:first-scene": 6,
+  "byPersona": {
+   "newbie": 100,
+   "impatient": 100,
+   "rules-veteran": 100,
+   "large-text": 99
+  },
+  "kinds": {
+   "no-primary": 7,
+   "repeat-stall": 1,
+   "not-recovered": 2
+  }
+ }
+]

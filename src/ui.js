@@ -16,7 +16,14 @@ function modalRoot() {
  * Returns { close } and resolves focus back to the invoking element.
  */
 export function modal({ title, body, actions = [], onClose, size = "" }) {
-  if (openModal) openModal.close({ silent: true });
+  // A dialog opened from inside another one supersedes it. The outgoing dialog is closed
+  // silently - re-rendering the screen under an open dialog is how F55 lost focus - but
+  // its onClose is still owed, so it is handed to this dialog and run when this one
+  // finally closes. Before that, a result dialog's refresh() was simply dropped: the
+  // reveal was stored and the screen behind still read "Phases known 0" until the next
+  // navigation. Found by the UX bots (the impatient persona tapped "Add a lead" inside
+  // the result dialog).
+  const owed = openModal ? openModal.supersede() : null;
   const restoreTo = document.activeElement;
 
   const card = el("div", { class: `modal-card ${size}`, role: "document" });
@@ -61,10 +68,16 @@ export function modal({ title, body, actions = [], onClose, size = "" }) {
     openModal = null;
     document.body.classList.remove("modal-open");
     if (restoreTo && restoreTo.focus) restoreTo.focus();
-    if (onClose && !opts.silent) onClose();
+    if (!opts.silent) { if (onClose) onClose(); if (owed) owed(); }
   }
 
-  const handle = { close, card };
+  /** Close for a dialog taking this one's place, and hand back the onClose it still owes. */
+  function supersede() {
+    close({ silent: true });
+    return (onClose || owed) ? (() => { if (onClose) onClose(); if (owed) owed(); }) : null;
+  }
+
+  const handle = { close, supersede, card };
   openModal = handle;
   document.addEventListener("keydown", onKey, true);
   document.body.classList.add("modal-open");

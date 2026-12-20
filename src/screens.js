@@ -408,6 +408,10 @@ export function renderSettings() {
     el("p", { class: "block-note", text: "The app caches itself so it works offline, which means a new version only arrives when the cached copy is replaced. If something you were told is fixed still looks broken, check this number first - and if a reload does not change it, close every copy of the app and open it again." }),
     el("button", { class: "btn btn-quiet", type: "button", onclick: () => {
       if (!("serviceWorker" in navigator)) { showToast("No offline cache in this browser - you are always on the newest code."); return; }
+      // The check reaches the service worker, which takes about a second: say so at once
+      // rather than look dead. This is the one control whose job is reassurance about the
+      // running build (F48), so it is the last one that should sit silent.
+      showToast("Checking for a new version...");
       navigator.serviceWorker.getRegistration().then((reg) => {
         if (!reg) { showToast("Nothing cached yet - you are on the newest code."); return; }
         reg.update()
@@ -508,7 +512,7 @@ function textSizeRow() {
   }
   const wrap = el("div", { class: "field" });
   add(wrap, el("span", { class: "field-label", text: "Text size" }),
-    el("small", { class: "field-hint", text: "Pinch-zoom is locked so a stray pinch mid-roll cannot shift the page; this scales the app's own type instead." }), row);
+    el("small", { class: "field-hint", text: "Scales the app's own type, so the layout reflows instead of needing to be panned. Pinch-zoom works too." }), row);
   return wrap;
 }
 

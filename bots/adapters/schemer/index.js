@@ -397,6 +397,13 @@ module.exports = {
        the tab bar in every picture of that screen. Frozen, the dates simply repeat. */
     mask: [],   // nothing needs masking: the clock is frozen and toasts are hidden (PICTURE_INIT)
 
+    /* The default tolerance is 40 per colour channel, which is wider than a theme change:
+       darkening --ink-faint and --gold to reach 4.5:1 moved pixels by 8-24 and every
+       picture still read "same". A contrast fix is exactly the kind of change these
+       pictures exist to show, so the tolerance is tightened to just above antialiasing. */
+    tolerance: 10,
+    threshold: 0.0005,
+
     async setup(u) {
       await makeAdventure(u, "The General Who Did Not Go Home");
       // two reveals, so the dossier and the Reveal screen have a timeline
@@ -551,50 +558,98 @@ module.exports = {
      so a task that needs an adventure has to make one first, and its budget says so.
      Fields are targeted by their bot tag: the visible label sits in a sibling span, which
      is not something the label-matching can see. */
+  /* The UX bots: what a person does, by visible label, with a budget each.
+     Every task is a FIRST launch, and since 1.7.0 the newbie does each one three times
+     on the same device. A reload keeps the stored data, so the second attempt already
+     has an adventure: the tasks branch on u.attempt and on what is actually on screen
+     rather than assuming the first-run state. Fields are targeted by their bot tag — the
+     visible label sits in a sibling span, which label-matching cannot see. */
   ux: {
     tasks: [
       { id: "first-adventure", goal: "Start an adventure", budget: { taps: 5, seconds: 40 },
         async run(u) {
-          await u.tap("Start an adventure");
+          // First time there is an empty dossier offering it; afterwards the adventures
+          // list is the way in. Both are a real route a person takes. The branch asks
+          // whether an adventure exists rather than whether the words are on screen:
+          // "Start an adventure" is also the title of a tutorial step, so matching the
+          // label picked the wrong thing and the wizard never opened.
+          if (!(await hasAdventure(u))) await u.tap("Start an adventure");
+          else { await u.tap("Adventures"); await u.tap("New adventure"); }
           await u.type("[data-bot=wizard-field][data-bot-field=name]", "The General Who Did Not Go Home");
           await u.tap("Next");
-          await u.tap("Start the adventure", { result: true });
+          // The impatient persona taps twice in the same spot, and "Start the adventure"
+          // lands where "Next" was - so the adventure can already be open by now. The
+          // last step is skipped when it is, rather than stalling on a control that did
+          // its job early. That double tap is persona noise, not a missing control.
+          if (!(await hasAdventure(u))) await u.tap("Start the adventure", { result: true });
           await u.expect("[data-bot=vitals]", "The adventure is open and the header shows its state");
         } },
+
       { id: "first-reveal", goal: "Earn the first reveal and read what it means", budget: { taps: 9, seconds: 60 },
         async run(u) {
-          await u.tap("Start an adventure");
-          await u.type("[data-bot=wizard-field][data-bot-field=name]", "The General");
-          await u.tap("Next");
-          await u.tap("Start the adventure");
+          await openAdventure(u);
           await u.tap("Reveal");
           await u.tap("Earn a reveal");
           await u.tap("Roll the reveal", { result: true });
+          await u.wait(300);   // the result opens in a dialog; the fast personas outrun it
+          // The impatient persona taps on past the result and opens "Add a lead", whose
+          // dialog covers the reveal card. That is persona noise, not a missing signal,
+          // so the task clears any dialog it did not open before it reads the card.
+          await closeDialog(u);
           await u.expect("[data-bot=endgoal-check]", "The reveal shows the roll it made");
         } },
+
       { id: "first-question", goal: "Ask the Game Master a question", budget: { taps: 8, seconds: 60 },
         async run(u) {
-          await u.tap("Start an adventure");
-          await u.type("[data-bot=wizard-field][data-bot-field=name]", "The General");
-          await u.tap("Next");
-          await u.tap("Start the adventure");
+          await openAdventure(u);
           await u.tap("Oracle");
-          await u.tap("Ask", { result: true });
+          // "Ask" is on this screen twice - the section pill and the primary button - so
+          // the task names the control it means. That ambiguity is a real finding about
+          // the screen, reported rather than papered over.
+          await u.tap({ tag: "ask-go" }, { result: true });
           await u.expect("[data-bot=answer]", "An answer appears");
         } },
+
       { id: "first-scene", goal: "Set up a scene and test it", budget: { taps: 9, seconds: 60 },
         async run(u) {
-          await u.tap("Start an adventure");
-          await u.type("[data-bot=wizard-field][data-bot-field=name]", "The General");
-          await u.tap("Next");
-          await u.tap("Start the adventure");
+          await openAdventure(u);
           await u.tap("Reveal");
           await u.tap("Scene");
+          // A repeat lands on the scene the last attempt opened: finish it before
+          // setting up another, which is what a person would do too.
+          if (!(await u.sees("Test the scene"))) {
+            await u.tap("End the scene");
+            await u.tap("In control");
+            await u.tap("Set the next scene");
+          }
           await u.type("[data-bot=expectation]", "The PC reaches the stronghold.");
           await u.tap("Test the scene", { result: true });
           await u.expect("[data-bot=scene]", "The scene opens with its test");
         } },
     ],
+
+    /* The rulebook's own words. Only words the sources actually print are here: a wrong
+       alternative is a word the app might reasonably have reached for instead. */
+    terms: [
+      { use: "Chaos Factor", not: ["chaos level", "chaos rating", "chaos score"] },
+      { use: "Fate Chart", not: ["odds chart", "odds table", "answer table"] },
+      { use: "Fate Check", not: ["fate roll", "dice check"] },
+      { use: "Fate Question", not: ["yes/no roll"] },
+      { use: "Random Event", not: ["event roll", "random happening"] },
+      { use: "Exceptional Yes", not: ["critical yes", "big yes"] },
+      { use: "Exceptional No", not: ["critical no", "big no"] },
+      { use: "Expected Scene", not: ["normal scene", "planned scene"] },
+      { use: "Interrupt Scene", not: ["interruption scene"] },
+      { use: "Thread", not: ["quest", "storyline", "plotline"] },
+      { use: "Progress Points", not: ["progress score", "track points"] },
+      { use: "Flashpoint", not: ["turning point", "key moment"] },
+      { use: "Focus Thread", not: ["main thread", "target thread"] },
+      { use: "Discovery Check", not: ["search check", "discovery roll"] },
+      { use: "End Goal", not: ["final goal", "endgame", "ultimate goal"] },
+      { use: "Pivot Plan", not: ["plan B", "backup plan", "fallback plan"] },
+      { use: "Plot Twists", not: ["twist table"] },
+    ],
+
     jargon: [
       { word: "Chaos Factor", plain: "how likely the story is to surprise you" },
       { word: "Fate Chart", plain: "the table that answers yes-or-no questions" },
@@ -613,6 +668,24 @@ module.exports = {
     nav: ".tab-bar",
     dialog: "[role=dialog]",
     firstLaunch: true,
+    accept: [
+      { kind: "not-easier", screen: "first-adventure",
+        why: "Your first adventure is one tap from the empty dossier; a later one goes through the adventures list, which is one tap more. The shortcut is a first-run affordance by design, so 3 then 4 taps is the app working as intended, not a regression." },
+
+      // The warns below are deliberate, and each one was looked at before it was accepted.
+      { kind: "jargon",
+        why: "End Goal, Focus, Plot Twists, Fate Chart, Fate Check and Chaos Factor are the books' own names for these rules, and the app's `terms` list requires them (a reader with the book open has to find the same word). Every one of them has a rules-library entry a tap away, and the Oracle and Reveal screens carry an `explain()` fold in plain words. Renaming them would make the app disagree with the source it cites." },
+      { kind: "small-target",
+        why: "What is left after the brand link was enlarged is the inline `rule` citations (21x19), which sit inside running prose. They are a secondary route to a rules-library entry that every screen also reaches from its own fold and from the Rules tab; padding them to 44px would break the sentences they sit in." },
+      { kind: "out-of-thumb",
+        why: "The two controls flagged are \"Skip to the screen\", which has to be the first thing in the document, and \"What this screen does\", which is a collapsed fold for the reader who wants it. Neither is a step in any task; the step is always in the pinned action bar at the bottom, inside the thumb zone." },
+      { kind: "reading-level",
+        why: "Grade 6.8 against the child persona's 4. This is a solo aid for a Mythic Game Master Emulator player, read alongside the magazine; the prose is already the plainest wording that still matches the books' terms, and writing to grade 4 would mean dropping those terms." },
+      { kind: "lost-place",
+        why: "Each case is an open dialog that a reload closed - the result card, the wizard. Nothing is lost: the adventure, the reveal and the roll log are all in storage and the screen behind reopens on the same route. A dialog surviving a reload is not something the app promises." },
+      { kind: "far-by-keyboard",
+        why: "The pinned action sits after the screen in the DOM, which is the right reading order: the screen, then what to do about it, then the tabs. A second skip link now reaches it in two presses, which is the conventional fix; moving it earlier would make a screen reader announce the action before the heading it belongs to." },
+    ],
     strangerGoals: ["Start an adventure and earn the first reveal", "Ask the Game Master something and read the answer"],
   },
 
@@ -804,4 +877,40 @@ async function addListItem(u, kind, text) {
   await u.type("prompt-field", text);
   await u.tap("modal-action", { where: { label: "Add" } });
   await u.wait(200);
+}
+
+/**
+ * Make sure there is an adventure to work in, whichever attempt this is. The first time
+ * the dossier is empty and offers the way in; a later attempt reloads onto a dossier that
+ * already has one, and needs no taps at all — which is also why a repeat is quicker.
+ */
+const hasAdventure = (u) => u.eval(() => !!document.querySelector("[data-bot=vitals]"));
+
+/**
+ * Close whatever dialog is open, if any. A persona that taps faster than it reads can
+ * leave one standing over the thing a task is about to check; every dialog in the app
+ * carries a dismiss action (§6.1, `ui.modal`), so there is always a way out.
+ */
+async function closeDialog(u) {
+  const open = await u.eval(() => !!document.querySelector("[data-bot=dialog]"));
+  if (!open) return;
+  await u.tap({ css: "[data-bot=modal-action][data-bot-role=dismiss]" });
+  await u.wait(200);
+}
+
+async function openAdventure(u) {
+  if (await hasAdventure(u)) return;
+  await u.tap("Start an adventure");
+  await u.wait(300);
+  if (await hasAdventure(u)) return;
+  // The impatient persona taps faster than the wizard renders. Check each step is really
+  // there rather than stalling the task on a step that has not arrived: a step that never
+  // arrives is the task's own expect() to report, not a missing-control stall here.
+  if (!(await u.sees("Next"))) await u.wait(500);
+  if (!(await u.sees("Next"))) return;
+  await u.type("[data-bot=wizard-field][data-bot-field=name]", "The General");
+  await u.tap("Next");
+  await u.wait(300);
+  if (await u.sees("Start the adventure")) await u.tap("Start the adventure");
+  await u.wait(300);
 }

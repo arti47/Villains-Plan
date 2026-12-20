@@ -70,6 +70,29 @@ dice. The adapter's `initScript` fills `getRandomValues` from the run's already-
 
 `npm run bots:ux` has personas — a newbie, an impatient tapper, a rules veteran, 200%
 text — play four tasks by visible label: start an adventure, earn the first reveal, ask a
-question, test a scene. Every task is a *first launch*, so each one makes its own
-adventure first; that is what a newcomer actually does. What they currently report is in
-`docs/AUDIT.md`, cycle 13.
+question, test a scene. `npm run bots:ux:all` runs all 23, keyboard-only and voice control
+among them. Every task is a *first launch* on its first attempt, so it makes its own
+adventure; on the repeats (play-bots 1.7.0 runs each task three times) it reopens the one
+that is already there, which is what a returning player does. The tasks branch on
+`hasAdventure(u)` — a DOM reading — rather than on `u.sees()`, because "Start an
+adventure" is also the title of a tutorial step and matching the words picked the wrong
+thing.
+
+`ux.terms` holds the 17 words the books use, so a rename in the app is a finding; nothing
+in the list is guessed, and all 17 pass. `ux.accept` holds seven findings that are
+deliberate design, each with its reason — the books' jargon, the inline `rule` citations'
+size, the skip link and the explain fold sitting high on the page, the reading grade, a
+reload closing an open dialog, and the pinned action's distance by Tab. What they report
+is in `docs/AUDIT.md`, cycles 13 and 14.
+
+## The other families (play-bots 1.7.0)
+
+`explore` taps at random and maps every screen; it is what found the `/ask` crash in cycle
+13. `health` replays committed saves from `bots/saves/`, starts the app on a new version
+mid-game, runs twenty sessions back to back, and checks a slow first load and offline.
+`rules` is the one that reads the book: a seeded dice hook (`window.__setDice`, ruling
+A47) lets it set the next rolls, then it checks dice fairness through the real Roll
+button, replays the books' worked examples and the edge values either side of each
+threshold, sweeps random states through the screen, and greps the data files for patterns
+so a planted number is caught. `ui` photographs twenty screens light and dark at two
+widths. `trends` says what has got worse since last time.

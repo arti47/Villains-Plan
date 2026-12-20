@@ -117,7 +117,20 @@ await check("walk: new adventure -> reveal -> dossier -> lead -> arc", async () 
   assert(/d10/.test(card), "it shows the individual dice");
   assert(/Phase 1/.test(await page.textContent(".modal-title")), "the first reveal is a phase, never the End Goal");
 
-  await page.click(".modal-actions .btn-primary");                  // Write what it means -> dossier
+  // A dialog opened from inside the result dialog supersedes it, and the result dialog's
+  // refresh() used to be dropped with it: the reveal was stored and the screen behind
+  // still read "0 phases / Earn a reveal" until the next navigation. Found by the UX
+  // bots' impatient persona, which tapped "Add a lead" inside the result card.
+  await page.click(".modal-card .phase-card .leads-block .btn-quiet");   // Add a lead
+  await page.waitForSelector("#prompt-field");
+  await page.click('[data-bot=modal-action][data-bot-role=dismiss]');    // Cancel
+  await page.waitForSelector("#screen [data-bot=endgoal-check]", { timeout: 5000 });
+  assert(/1/.test(await page.textContent("[data-bot=vitals]")),
+    "cancelling a dialog opened inside the result dialog still refreshes the screen behind it");
+
+  // The result dialog went with it, so reach the dossier the way the dialog's own
+  // primary action would have: through the tab bar.
+  await page.click('[data-bot=tab][data-bot-tab=dossier]');
   await page.waitForSelector("#screen .phase-card");
 
   await page.fill("#screen .phase-card textarea", "The diggers are being paid by someone who is not the shaman.");

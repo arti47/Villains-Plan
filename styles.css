@@ -7,11 +7,14 @@
   --paper-raised: #fbf7f0;
   --ink: #211d1a;
   --ink-soft: #5c544c;
-  --ink-faint: #8b8178;
+  --ink-faint: #736960;   /* 4.57:1 on --paper. Was #8b8178 at 3.25:1, which axe called
+                             a serious failure on field labels, step lines and the
+                             header's stat labels (the UX bots, 11 instances). */
   --rule: #ddd2c2;
   --crimson: #8c1c1c;
   --crimson-soft: #b4403a;
-  --gold: #8a6d1f;
+  --gold: #82671d;   /* 4.58:1 on --paper. Was #8a6d1f at 4.17:1, which failed on the
+                        0.7rem .next-label. */
   --gold-soft: #c8a951;
   --danger: #8c1c1c;
   --focus: #2f5d8a;
@@ -31,7 +34,7 @@
     --paper-raised: #1e1a17;
     --ink: #ece5db;
     --ink-soft: #b2a89c;
-    --ink-faint: #7d7369;
+    --ink-faint: #857b71;   /* 4.54:1 on the dark --paper; was #7d7369 at 4.05:1. */
     --rule: #332c26;
     --crimson: #d2554c;
     --crimson-soft: #e0776d;
@@ -49,7 +52,7 @@
   --paper-raised: #1e1a17;
   --ink: #ece5db;
   --ink-soft: #b2a89c;
-  --ink-faint: #7d7369;
+  --ink-faint: #857b71;   /* 4.54:1; kept in step with the media-query dark palette */
   --rule: #332c26;
   --crimson: #d2554c;
   --crimson-soft: #e0776d;
@@ -102,7 +105,9 @@ a:hover { color: var(--crimson-soft); }
   background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
-.brand { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--ink); }
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--ink);
+         min-height: 44px; padding: 0 0.25rem; margin-left: -0.25rem; }   /* the home link: a real
+         target, not 110x26 (UX bots, small-target). The negative margin keeps it flush left. */
 .brand-mark { color: var(--crimson); font-size: 1.1rem; }
 .brand-name { font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; }
 .app-header-actions { display: flex; gap: 0.25rem; }
@@ -116,7 +121,11 @@ a:hover { color: var(--crimson-soft); }
 }
 .resource-header::-webkit-scrollbar { display: none; }
 .stat-link { flex: 1 1 0; min-width: 5.2rem; text-decoration: none; color: inherit; border-radius: var(--radius); }
-.stat-here { opacity: 0.92; }
+.stat-here { box-shadow: inset 0 -2px 0 var(--crimson); }   /* the same crimson underline .tab.on
+                                        uses. It replaces opacity: 0.92, which dimmed the faint
+                                        label from 4.57:1 to 4.37:1 (a11y-serious, found by the
+                                        UX bots) — and dimming the stat you are standing on was
+                                        backwards anyway. */
 .stat { display: flex; flex-direction: column; align-items: center; padding: 0.3rem 0.35rem; min-height: 44px; justify-content: center; }
 .stat-value { font-size: 1.15rem; font-weight: 700; line-height: 1.1; }
 .stat-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); text-align: center; }

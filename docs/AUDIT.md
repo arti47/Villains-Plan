@@ -778,6 +778,80 @@ Fate Check, Focus, Plot Twists — are never explained where a newcomer meets th
 brand mark and a citation link are under a fingertip; one screen reports sideways scroll
 at 390px that the project's own probe does not see at 320/360/390.
 
+## Cycle 14 — play-bots 1.7.0: every check turned on
+
+The bots were upgraded to 1.7.0 and all five families run: functionality (explore, health),
+rules (dice, worked cases, random sweeps, data patterns), pictures, 23 UX personas, and
+trends. Eleven of the findings were the bots' own fault and are listed as such; five were
+real, and are below.
+
+### Bot mistakes, not app bugs
+- **`health.check` written as Node.** It is `page.evaluate`'d. Rewritten as a page function.
+- **No `drive.goRoute`.** All 16 rules cases failed until the adapter said how to change route.
+- **`earnOnce` ignored "once per adventure".** A random sweep demanded a reveal the app had
+  correctly refused; the helper starts a fresh adventure when the control is disabled.
+- **A modifier read before the adventure it belonged to.** `phasesBefore` was captured
+  before `earnOnce` might create a new adventure, so "+6 expected, +0 used" was the bot
+  comparing two adventures.
+- **A mask painted over the tab bar.** A mask is drawn where the element sits, and the
+  reveal date sits behind the fixed bars. The clock is frozen and toasts hidden instead.
+- **Two controls called "Ask".** The section pill and the primary button. The task names
+  the control by tag. The ambiguity itself is reported as a UX finding, not papered over.
+- **Persona noise read as a missing signal.** The impatient persona double-taps the same
+  spot: on the wizard the second tap lands on "Start the adventure" before the task gets
+  there, and after a reveal it lands on "Add a lead", whose dialog covers the card the
+  task then looks for. Both tasks tolerate it now.
+
+### Found in the app, and fixed
+
+### F58 · A dialog opened inside another one dropped the first one's `onClose`
+- **Rule:** reversibility inventory (§10.18) — every action reports what changed.
+- **Target:** `src/ui.js:modal`, where a superseded dialog was closed `{ silent: true }`.
+- **Fix:** the outgoing dialog hands its `onClose` to the one replacing it, which runs it
+  when it closes (ruling A48). Smoke asserts it; reverting the fix fails that walk.
+- **Why it mattered:** roll a reveal, tap "Add a lead" inside the result dialog, cancel —
+  and the screen behind still read "Phases known 0 · Earn a reveal" although the reveal
+  was safely stored. A player would reasonably think they had lost it and roll again. The
+  UX bots' impatient persona walked into it; no existing harness had ever opened a dialog
+  from inside a dialog.
+
+### F59 · Three places defined the faint ink, and two of them failed contrast
+- **Rule:** the theme ships light and dark, and both must be legible.
+- **Target:** `--ink-faint` (3 definitions), `--gold` (light), `.stat-here`.
+- **Fix:** `--ink-faint` to 4.57:1 light / 4.54:1 dark, `--gold` to 4.58:1 light, and the
+  current stat marked with the tab bar's crimson underline instead of `opacity: 0.92`,
+  which had been quietly dragging 4.57:1 down to 4.37:1 (ruling A49).
+- **Why it mattered:** axe called it serious on three screens, and the dimming was
+  backwards — it faded the one stat you were standing on.
+
+### F60 · The picture bots could not see a theme change
+- **Rule:** a check that cannot fail is not a check.
+- **Target:** the adapter's `ui` block, which took play-bots' default tolerance.
+- **Fix:** `tolerance: 10, threshold: 0.0005` (ruling A50).
+- **Why it mattered:** 40 per colour channel is wider than any realistic palette edit. All
+  80 pictures read "same" after the contrast fix above; at 10 the same run reported 48
+  changed, which is the truth. Every one was looked at before it was approved.
+
+### F61 · The build-check button looked dead for a second and a quarter
+- **Rule:** §6.4 — a control says what it did.
+- **Target:** `src/screens.js`, "Check for a new version".
+- **Fix:** an immediate "Checking for a new version..." toast.
+- **Why it mattered:** measured at ~1.2s to first feedback. This is the one control whose
+  whole job is reassurance about which build is running (F48), so it is the last one that
+  should sit silent. The interaction audit had been failing it; the failure predates this
+  cycle.
+
+### F62 · The app blocked pinch-zoom, and Settings said so proudly
+- **Rule:** scope exclusion — no safety or accessibility feature is invented, but none is
+  removed either.
+- **Target:** `index.html`'s viewport meta, and the text-size hint on Settings.
+- **Fix:** `maximum-scale=1, user-scalable=no` dropped; the hint rewritten, because it had
+  become false the moment the meta changed. The two pinned bars also became labelled
+  regions, so axe stops reporting their content as outside any landmark.
+- **Why it mattered:** axe called it serious on every screen. Nothing depended on it: the
+  layout already reflows at 200% text. The stale sentence is the real lesson — a UI change
+  that contradicts shipped copy is two changes.
+
 ## Not yet run
 
 Recorded at the close of the 2026-09-12 review, by the owner's decision to stop there:

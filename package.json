@@ -31,7 +31,9 @@
     "prebots:explore": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")",
     "prebots:health": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")",
     "prebots:rules": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")",
-    "prebots:ui": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")"
+    "prebots:ui": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")",
+    "bots:all": "npm run bots:quick && npm run bots:mutate && npm run bots:explore && npm run bots:health && npm run bots:rules && npm run bots:ui && npm run bots:ux && npm run bots:trends",
+    "prebots:all": "(play-bots latest || npm install --no-save --no-audit --no-fund github:arti47/play-bots#main || echo \"[play-bots] using the installed copy\")"
   },
   "devDependencies": {
     "play-bots": "github:arti47/play-bots#main",

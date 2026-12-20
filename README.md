@@ -108,15 +108,32 @@ Thread Progress Track.
 ```
 npm run bots:quick     one short session per mode
 npm run bots           full campaigns
-npx play-bots mutate   plant known bugs and check the referee catches them
-npm run bots:ux        personas play the same tasks and report where people get stuck
+npm run bots:mutate    plant known bugs and check the referee catches them
+npm run bots:explore   tap around at random and map every screen
+npm run bots:health    old saves, a new version mid-game, many sessions, slow load, offline
+npm run bots:rules     the book's own numbers: dice fairness, worked cases, random sweeps
+npm run bots:ui        a picture of every screen, light and dark, phone and desktop
+npm run bots:ux        4 personas play the tasks and report where people get stuck
+npm run bots:ux:all    all 23, including keyboard-only and voice control (slow)
+npm run bots:trends    what has got worse since last time
+npm run bots:all       every one of the above, in order (slow: the better part of an hour)
 ```
+
+`npm run check` runs the four `tests/` harnesses plus `bots:quick` and `bots:mutate`, which
+is what CI runs on every push. The slower families — rules, pictures, UX — are run by hand,
+or with `npm run bots:all`.
 
 The adapter is `bots/adapters/schemer/`. Its referee transcribes the rules **again**, from
 `docs/rules/`, rather than importing `data*.js`: a referee that read the app's own tables
 could only ever agree with itself. The report (`bots/reports/latest/index.html`) opens with
 a rules-coverage matrix — which of the 45 rules the run really checked, which are left to
 judgement, and which are gaps with a reason.
+
+Pictures the bots take are compared against `bots/approved/ui/`, which is committed. The
+comparison runs at a tolerance of 10 per colour channel rather than play-bots' default 40,
+because 40 is wider than a palette change: darkening the faint ink to reach 4.5:1 moved
+pixels by 8–24 and every picture still read "same". A changed picture is looked at before
+it is approved again (`npx play-bots ui --approve`).
 
 ## Multiplayer
 
