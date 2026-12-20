@@ -1,0 +1,40 @@
+{
+ "run": [],
+ "explore": [
+  {
+   "id": "x001",
+   "key": "walk@947228523",
+   "seed": 947228523,
+   "taps": 80,
+   "setup": false,
+   "found": [
+    "A page error: Cannot read properties of null (reading 'id')  (after tapping \"Fate Check\")",
+    "A page error: Cannot read properties of null (reading 'id')  (after tapping \"Fate Chart\")"
+   ],
+   "added": "2026-12-20"
+  },
+  {
+   "id": "x002",
+   "key": "walk@947268118",
+   "seed": 947268118,
+   "taps": 80,
+   "setup": true,
+   "found": [
+    "A page error: Cannot read properties of null (reading 'id')  (after tapping \"Fate Check\")",
+    "A page error: Cannot read properties of null (reading 'id')  (after tapping \"Fate Chart\")"
+   ],
+   "added": "2026-12-20"
+  },
+  {
+   "id": "x003",
+   "key": "walk@947283956",
+   "seed": 947283956,
+   "taps": 80,
+   "setup": true,
+   "found": [
+    "A page error: Cannot read properties of null (reading 'id')  (after tapping \"Fate Chart\")"
+   ],
+   "added": "2026-12-20"
+  }
+ ]
+}

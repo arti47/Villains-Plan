@@ -205,7 +205,17 @@ function resolutionRow(how) {
       class: `chip ${how === option.key ? "on" : ""}`, type: "button",
       "data-bot": "resolution", "data-bot-resolution": option.key,
       "aria-pressed": how === option.key ? "true" : "false",
-      onclick: () => { store.setResolution(store.active().id, option.key); refresh(); showToast(`${option.label}.`); }
+      onclick: () => {
+        // The resolution is a setting on an adventure, so there has to be one. The control
+        // stays enabled and refuses out loud rather than sitting disabled behind a tooltip
+        // a phone never shows (§6.4, F37). Found by the explore bot, which reached the Ask
+        // screen before making an adventure and crashed on store.active() being null.
+        const adv = store.active();
+        if (!adv) { showToast("Start an adventure first - the Fate Chart or the Fate Check is a setting on the adventure.", "warn"); return; }
+        store.setResolution(adv.id, option.key);
+        refresh();
+        showToast(`${option.label}.`);
+      }
     }, option.label));
   }
   add(wrap, chips, el("small", { class: "field-hint", text: `${resolutionRule(how).text} The two are alternatives; the book uses one or the other.` }));

@@ -33,6 +33,32 @@ module.exports = {
   seats: () => [{ role: "player", seat: 1 }],
   network: () => null,          // local-first by decision; Phase 5 sync is not built
 
+  /* Health: old saves, a new version mid-game, many sessions, speed and offline.
+     There is no backend and no build step, so the budgets are what a static, offline-first
+     PWA should cost on a slow phone connection; `check` is what must still be true after a
+     save from an older release is opened. */
+  health: {
+    budgets: { loadMs: 4000, bytes: 1200000, requests: 60 },
+    /* Runs IN THE PAGE (play-bots evaluates its source), so it reads the DOM directly
+       and cannot use the adapter's helpers. Returns a list of problems, empty when the
+       restored save is sound. */
+    check: () => {
+      const bad = [];
+      const v = document.querySelector("[data-bot=vitals]");
+      if (!v) return ["the persistent header did not render from a restored save"];
+      const chaos = Number(v.dataset.botChaos);
+      if (!(chaos >= 1 && chaos <= 9)) bad.push(`a restored save shows chaos ${v.dataset.botChaos}, outside 1-9`);
+      if (!(Number(v.dataset.botPhases) >= 0)) bad.push(`a restored save shows ${v.dataset.botPhases} phases`);
+      // The reveals a save carries must still render as cards.
+      const stored = JSON.parse(localStorage.getItem("schemer.v1") || "null");
+      const adv = stored && (stored.adventures || []).find((a) => a.id === stored.activeAdventureId);
+      if (adv && adv.phases.length && !document.querySelector("[data-bot=reveal], [data-bot=earn-reveal]")) {
+        bad.push(`a restored save holds ${adv.phases.length} reveals and the screen shows none`);
+      }
+      return bad;
+    },
+  },
+
   /* A first launch with the tutorial out of the way. The bots play the real new-adventure
      wizard, so nothing is seeded here — only what a returning player would already have set. */
   initScript() {
